@@ -1,5 +1,5 @@
-import { MenuBarExtra, getPreferenceValues } from "@raycast/api";
-import { toggleSound, stopSound, cache } from "./audio-logic";
+import { MenuBarExtra , getPreferenceValues } from "@raycast/api";
+import { cache , stopSound , toggleSound } from "./audio-logic";
 
 interface Preferences {
   showMenuBarIcon: boolean;
@@ -15,10 +15,10 @@ export default function MenuCommand() {
 
   return (
     <MenuBarExtra icon="menu-icon@template.png">
-      <MenuBarExtra.Item title={`Currently: ${playing}`} />
+      <MenuBarExtra.Item title={`Now Playing: ${playing}`} />
       <MenuBarExtra.Separator />
-      <MenuBarExtra.Item title="Rain" onAction={() => toggleSound("rain.wav", "Rain")} />
-      <MenuBarExtra.Item title="Fire" onAction={() => toggleSound("fire.wav", "Fire")} />
+      <MenuBarExtra.Item title="Rain" onAction={() => toggleSound("rain.wav" , "Rain")} />
+      <MenuBarExtra.Item title="Fire" onAction={() => toggleSound("fire.wav" , "Fire")} />
       <MenuBarExtra.Item title="Stop" onAction={() => stopSound()} />
     </MenuBarExtra>
   );

@@ -2,37 +2,45 @@
   "$schema": "https://www.raycast.com/schemas/extension.json" ,
   "name": "ambiance" ,
   "title": "Ambiance" ,
-  "description": "Direct commands for ambient sounds" ,
+  "description": "High-quality ambient background sounds" ,
   "icon": "menu-icon.png" ,
   "author": "syed_hyder" ,
-  "platforms": [
-    "macOS" ,
-    "Windows"
-  ] ,
+  "platforms": ["macOS"] ,
   "license": "MIT" ,
+  "preferences": [
+    {
+      "name": "showMenuBarIcon" ,
+      "title": "Menu Bar Icon" ,
+      "description": "Show a status icon in the menu bar when sounds are playing" ,
+      "type": "checkbox" ,
+      "required": false ,
+      "default": true ,
+      "label": "Enable Menu Bar Status"
+    }
+  ] ,
   "commands": [
     {
       "name": "play-rain" ,
       "title": "Rain sounds" ,
-      "description": "Toggle rain sounds" ,
+      "description": "Start or stop the loop of relaxing rain audio" ,
       "mode": "no-view"
     } ,
     {
       "name": "play-fire" ,
       "title": "Fire sounds" ,
-      "description": "Toggle fire sounds" ,
+      "description": "Toggle the sound of a crackling fireplace" ,
       "mode": "no-view"
     } ,
     {
       "name": "stop-sounds" ,
       "title": "Stop ambiance" ,
-      "description": "Stop all active sounds" ,
+      "description": "Immediately terminate all active background loops" ,
       "mode": "no-view"
     } ,
     {
       "name": "set-volume" ,
       "title": "Set volume" ,
-      "description": "Set ambiance volume out of 100" ,
+      "description": "Adjust the ambiance volume (0-100)" ,
       "mode": "no-view" ,
       "arguments": [
         {
@@ -46,9 +54,10 @@
     {
       "name": "menu-bar" ,
       "title": "Ambiance Status" ,
-      "description": "Background menu bar" ,
+      "description": "Hidden status provider" ,
       "mode": "menu-bar" ,
-      "icon": "menu-icon.png"
+      "icon": "menu-icon@template.png" ,
+      "onDemand": true
     }
   ] ,
   "dependencies": {
@@ -56,18 +65,9 @@
     "@raycast/utils": "^1.17.0"
   } ,
   "devDependencies": {
-    "@raycast/eslint-config": "^2.0.4" ,
-    "@types/node": "^22.19.17" ,
-    "@types/react": "19.0.10" ,
-    "eslint": "^9.22.0" ,
-    "prettier": "^3.5.3" ,
     "typescript": "^5.8.2"
   } ,
   "scripts": {
-    "build": "ray build" ,
-    "dev": "ray develop" ,
-    "fix-lint": "ray lint --fix" ,
-    "lint": "ray lint" ,
-    "publish": "npx @raycast/api@latest publish"
+    "dev": "ray develop"
   }
 }
