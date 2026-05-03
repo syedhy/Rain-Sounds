@@ -1,0 +1,73 @@
+{
+  "$schema": "https://www.raycast.com/schemas/extension.json" ,
+  "name": "ambiance" ,
+  "title": "Ambiance" ,
+  "description": "Direct commands for ambient sounds" ,
+  "icon": "menu-icon.png" ,
+  "author": "syed_hyder" ,
+  "platforms": [
+    "macOS" ,
+    "Windows"
+  ] ,
+  "license": "MIT" ,
+  "commands": [
+    {
+      "name": "play-rain" ,
+      "title": "Rain sounds" ,
+      "description": "Toggle rain sounds" ,
+      "mode": "no-view"
+    } ,
+    {
+      "name": "play-fire" ,
+      "title": "Fire sounds" ,
+      "description": "Toggle fire sounds" ,
+      "mode": "no-view"
+    } ,
+    {
+      "name": "stop-sounds" ,
+      "title": "Stop ambiance" ,
+      "description": "Stop all active sounds" ,
+      "mode": "no-view"
+    } ,
+    {
+      "name": "set-volume" ,
+      "title": "Set volume" ,
+      "description": "Set ambiance volume out of 100" ,
+      "mode": "no-view" ,
+      "arguments": [
+        {
+          "name": "level" ,
+          "placeholder": "0-100" ,
+          "type": "text" ,
+          "required": true
+        }
+      ]
+    } ,
+    {
+      "name": "menu-bar" ,
+      "title": "Ambiance Status" ,
+      "description": "Background menu bar" ,
+      "mode": "menu-bar" ,
+      "icon": "menu-icon.png"
+    }
+  ] ,
+  "dependencies": {
+    "@raycast/api": "^1.104.15" ,
+    "@raycast/utils": "^1.17.0"
+  } ,
+  "devDependencies": {
+    "@raycast/eslint-config": "^2.0.4" ,
+    "@types/node": "^22.19.17" ,
+    "@types/react": "19.0.10" ,
+    "eslint": "^9.22.0" ,
+    "prettier": "^3.5.3" ,
+    "typescript": "^5.8.2"
+  } ,
+  "scripts": {
+    "build": "ray build" ,
+    "dev": "ray develop" ,
+    "fix-lint": "ray lint --fix" ,
+    "lint": "ray lint" ,
+    "publish": "npx @raycast/api@latest publish"
+  }
+}
