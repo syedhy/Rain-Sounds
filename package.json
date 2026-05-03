@@ -54,10 +54,9 @@
     {
       "name": "menu-bar" ,
       "title": "Ambiance Status" ,
-      "description": "Hidden status provider" ,
+      "description": "Background menu bar provider" ,
       "mode": "menu-bar" ,
-      "icon": "menu-icon@template.png" ,
-      "onDemand": true
+      "icon": "menu-icon@template.png"
     }
   ] ,
   "dependencies": {
