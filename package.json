@@ -48,7 +48,7 @@
       "title": "Ambiance Status" ,
       "description": "Background menu bar provider" ,
       "mode": "menu-bar" ,
-      "icon": "menu-icon@template.png"
+      "icon": "menu-icon.png"
     }
   ] ,
   "dependencies": {
