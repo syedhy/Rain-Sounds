@@ -17,8 +17,8 @@ export default function MenuCommand() {
     <MenuBarExtra icon="menu-icon@template.png">
       <MenuBarExtra.Item title={`Now Playing: ${playing}`} />
       <MenuBarExtra.Separator />
-      <MenuBarExtra.Item title="Rain" onAction={() => toggleSound("rain.wav" , "Rain")} />
-      <MenuBarExtra.Item title="Fire" onAction={() => toggleSound("fire.wav" , "Fire")} />
+      <MenuBarExtra.Item title="Rain" onAction={() => toggleSound("rain_base.wav" , "Rain")} />
+      <MenuBarExtra.Item title="Fire" onAction={() => toggleSound("fire_base.wav" , "Fire")} />
       <MenuBarExtra.Item title="Stop" onAction={() => stopSound()} />
     </MenuBarExtra>
   );

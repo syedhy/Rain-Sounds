@@ -1,16 +1,12 @@
 import { toggleSound } from "./audio-logic";
-import { showToast, Toast, closeMainWindow } from "@raycast/api";
+import { showToast , Toast , closeMainWindow } from "@raycast/api";
 
 export default async function Command() {
-  // Toggle the fire sound logic
-  toggleSound("fire.wav", "Fire");
+  toggleSound("fire_base.wav" , "Fire");
   
-  // Close the Raycast window immediately
   await closeMainWindow();
-  
-  // Provide visual confirmation
   await showToast({ 
-    style: Toast.Style.Success, 
+    style: Toast.Style.Success , 
     title: "Fire Toggled" 
   });
 }

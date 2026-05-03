@@ -41,15 +41,7 @@
       "name": "set-volume" ,
       "title": "Set volume" ,
       "description": "Adjust the ambiance volume (0-100)" ,
-      "mode": "no-view" ,
-      "arguments": [
-        {
-          "name": "level" ,
-          "placeholder": "0-100" ,
-          "type": "text" ,
-          "required": true
-        }
-      ]
+      "mode": "view" 
     } ,
     {
       "name": "menu-bar" ,
