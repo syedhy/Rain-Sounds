@@ -1,64 +1,67 @@
 {
-  "$schema": "https://www.raycast.com/schemas/extension.json" ,
-  "name": "ambiance" ,
-  "title": "Ambiance" ,
-  "description": "High-quality ambient background sounds" ,
-  "icon": "menu-icon.png" ,
-  "author": "Hyder" ,
-  "platforms": ["macOS"] ,
-  "license": "MIT" ,
+  "$schema": "https://www.raycast.com/schemas/extension.json",
+  "name": "ambiance",
+  "title": "Ambiance",
+  "description": "High-quality ambient background sounds",
+  "icon": "menu-icon.png",
+  "author": "Hyder",
+  "platforms": [
+    "macOS"
+  ],
+  "license": "MIT",
   "preferences": [
     {
-      "name": "showMenuBarIcon" ,
-      "title": "Menu Bar Icon" ,
-      "description": "Show a status icon in the menu bar when sounds are playing" ,
-      "type": "checkbox" ,
-      "required": false ,
-      "default": true ,
+      "name": "showMenuBarIcon",
+      "title": "Menu Bar Icon",
+      "description": "Show a status icon in the menu bar when sounds are playing",
+      "type": "checkbox",
+      "required": false,
+      "default": true,
       "label": "Enable Menu Bar Status"
     }
-  ] ,
+  ],
   "commands": [
     {
-      "name": "play-rain" ,
-      "title": "Rain sounds" ,
-      "description": "Start or stop the loop of relaxing rain audio" ,
+      "name": "play-rain",
+      "title": "Rain sounds",
+      "description": "Start or stop the loop of relaxing rain audio",
       "mode": "no-view"
-    } ,
+    },
     {
-      "name": "play-fire" ,
-      "title": "Fire sounds" ,
-      "description": "Toggle the sound of a crackling fireplace" ,
+      "name": "play-fire",
+      "title": "Fire sounds",
+      "description": "Toggle the sound of a crackling fireplace",
       "mode": "no-view"
-    } ,
+    },
     {
-      "name": "stop-sounds" ,
-      "title": "Stop ambiance" ,
-      "description": "Immediately terminate all active background loops" ,
+      "name": "stop-sounds",
+      "title": "Stop ambiance",
+      "description": "Immediately terminate all active background loops",
       "mode": "no-view"
-    } ,
+    },
     {
-      "name": "set-volume" ,
-      "title": "Set volume" ,
-      "description": "Adjust the ambiance volume (0-100)" ,
-      "mode": "view" 
-    } ,
+      "name": "set-volume",
+      "title": "Set volume",
+      "description": "Adjust the ambiance volume (0-100)",
+      "mode": "view"
+    },
     {
-      "name": "menu-bar" ,
-      "title": "Ambiance Status" ,
-      "description": "Background menu bar provider" ,
-      "mode": "menu-bar" ,
+      "name": "menu-bar",
+      "title": "Ambiance Status",
+      "description": "Background menu bar provider",
+      "mode": "menu-bar",
       "icon": "menu-icon.png"
     }
-  ] ,
+  ],
   "dependencies": {
-    "@raycast/api": "^1.104.15" ,
+    "@raycast/api": "^1.104.15",
     "@raycast/utils": "^1.17.0"
-  } ,
+  },
   "devDependencies": {
     "typescript": "^5.8.2"
-  } ,
+  },
   "scripts": {
-    "dev": "ray develop"
+    "dev": "ray develop",
+    "build": "ray build"
   }
 }
