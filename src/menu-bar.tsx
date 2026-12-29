@@ -3,7 +3,7 @@ import { showFailureToast } from "@raycast/utils";
 import { useState } from "react";
 import { adjustVolume, getState, percent, setVolume, stopSound, toggleSound, VOLUMES } from "./audio-logic";
 import { getFavorites } from "./favorites";
-import { getSoundEmoji } from "./sound-emojis";
+import { getSoundIcon } from "./sound-theme";
 import { findSound, FIRE_SOUND_ID, RAIN_SOUND_ID } from "./sounds";
 
 function open(name: string) {
@@ -17,7 +17,6 @@ export default function Command() {
 
   const playingSound = state.playingId && state.pid ? findSound(state.playingId) : undefined;
 
-  // Hide the menu bar icon completely when disabled or when nothing is playing.
   if (!showMenuBarIcon || !playingSound) {
     return null;
   }
@@ -39,18 +38,19 @@ export default function Command() {
       tooltip={`Rain Sounds — ${playingSound.label} (${percent(state.volume)})`}
     >
       <MenuBarExtra.Item
-        title={`${getSoundEmoji(playingSound.id)} Playing: ${playingSound.label}`}
-        subtitle={percent(state.volume)}
+        title={playingSound.label}
+        subtitle={`Playing · ${percent(state.volume)}`}
+        icon={{ source: getSoundIcon(playingSound.id).source, tintColor: Color.Green }}
       />
 
       <MenuBarExtra.Section title="Volume">
         <MenuBarExtra.Item
-          title="Volume Up (+10%)"
+          title="Increase Volume (+10%)"
           icon={Icon.SpeakerUp}
           onAction={() => act(() => adjustVolume(0.1))}
         />
         <MenuBarExtra.Item
-          title="Volume Down (-10%)"
+          title="Decrease Volume (-10%)"
           icon={Icon.SpeakerDown}
           onAction={() => act(() => adjustVolume(-0.1))}
         />
@@ -74,7 +74,8 @@ export default function Command() {
           return (
             <MenuBarExtra.Item
               key={id}
-              title={`${active ? "✓ " : ""}${getSoundEmoji(id)} ${sound.label}`}
+              title={sound.label}
+              icon={active ? { source: Icon.Checkmark, tintColor: Color.Green } : getSoundIcon(id)}
               onAction={() => act(() => toggleSound(id))}
             />
           );

@@ -1,7 +1,7 @@
 import { Action, ActionPanel, Color, Form, Icon, Keyboard, List, showToast, Toast, useNavigation } from "@raycast/api";
 import { showFailureToast, usePromise } from "@raycast/utils";
 import { getState, percent, setVolume, stepVolume, VOLUMES } from "./audio-logic";
-import { getSoundEmoji, volumeBar } from "./sound-emojis";
+import { getSoundIcon, volumeBar } from "./sound-theme";
 import { findSound } from "./sounds";
 
 const decreaseShortcut: Keyboard.Shortcut = {
@@ -12,6 +12,11 @@ const decreaseShortcut: Keyboard.Shortcut = {
 const increaseShortcut: Keyboard.Shortcut = {
   macOS: { modifiers: ["cmd"], key: "=" },
   Windows: { modifiers: ["ctrl"], key: "=" },
+};
+
+const customShortcut: Keyboard.Shortcut = {
+  macOS: { modifiers: ["cmd", "shift"], key: "c" },
+  Windows: { modifiers: ["ctrl", "shift"], key: "c" },
 };
 
 function CustomVolumeForm({
@@ -82,59 +87,70 @@ export default function Command() {
     }
   }
 
+  function volumeStepActions(primaryAction?: React.ReactNode) {
+    return (
+      <ActionPanel>
+        {primaryAction}
+        <ActionPanel.Section title="Adjust Volume">
+          <Action
+            title="Increase Volume (+5%)"
+            icon={Icon.SpeakerUp}
+            shortcut={increaseShortcut}
+            onAction={() => {
+              const next = stepVolume(volume, 1);
+              if (next !== volume) apply(`Volume ${percent(next)}`, () => setVolume(next));
+            }}
+          />
+          <Action
+            title="Decrease Volume (-5%)"
+            icon={Icon.SpeakerDown}
+            shortcut={decreaseShortcut}
+            onAction={() => {
+              const next = stepVolume(volume, -1);
+              if (next !== volume) apply(`Volume ${percent(next)}`, () => setVolume(next));
+            }}
+          />
+          <Action
+            title="Set Custom Volume…"
+            icon={Icon.Pencil}
+            shortcut={customShortcut}
+            onAction={() =>
+              push(
+                <CustomVolumeForm
+                  initialValue={volume}
+                  onSave={async (v) => {
+                    await setVolume(v);
+                    revalidate();
+                  }}
+                />,
+              )
+            }
+          />
+        </ActionPanel.Section>
+      </ActionPanel>
+    );
+  }
+
   const navigationTitle = playingSound
-    ? `Volume — ${getSoundEmoji(playingSound.id)} ${playingSound.label} (${percent(volume)})`
+    ? `Volume — ${playingSound.label} · ${percent(volume)}`
     : `Volume — ${percent(volume)}`;
 
   return (
     <List isLoading={isLoading} navigationTitle={navigationTitle} searchBarPlaceholder="Choose a volume level…">
-      <List.Section title="Current Volume" subtitle={volumeBar(volume)}>
+      <List.Section title={playingSound ? "Now Playing" : "Volume"} subtitle={volumeBar(volume)}>
         <List.Item
-          title={playingSound ? `${playingSound.label} Volume` : "Volume"}
-          subtitle={volumeBar(volume)}
-          icon={playingSound ? getSoundEmoji(playingSound.id) : "🎚️"}
-          accessories={[{ tag: { value: percent(volume), color: Color.Blue } }]}
-          actions={
-            <ActionPanel>
-              <Action
-                title="Increase (+5%)"
-                icon={Icon.SpeakerUp}
-                shortcut={increaseShortcut}
-                onAction={() => {
-                  const next = stepVolume(volume, 1);
-                  if (next !== volume) apply(`Volume ${percent(next)}`, () => setVolume(next));
-                }}
-              />
-              <Action
-                title="Decrease (-5%)"
-                icon={Icon.SpeakerDown}
-                shortcut={decreaseShortcut}
-                onAction={() => {
-                  const next = stepVolume(volume, -1);
-                  if (next !== volume) apply(`Volume ${percent(next)}`, () => setVolume(next));
-                }}
-              />
-              <Action
-                title="Set Custom Volume…"
-                icon={Icon.Pencil}
-                onAction={() =>
-                  push(
-                    <CustomVolumeForm
-                      initialValue={volume}
-                      onSave={async (v) => {
-                        await setVolume(v);
-                        revalidate();
-                      }}
-                    />,
-                  )
-                }
-              />
-            </ActionPanel>
-          }
+          title={playingSound ? playingSound.label : "Volume"}
+          subtitle={playingSound ? "Adjusts the currently playing sound" : "Applies to the next sound you play"}
+          icon={playingSound ? getSoundIcon(playingSound.id) : { source: Icon.SpeakerHigh, tintColor: Color.Blue }}
+          accessories={[
+            ...(playingSound ? [{ tag: { value: "Playing", color: Color.Green } }] : []),
+            { tag: { value: percent(volume), color: Color.Blue } },
+          ]}
+          actions={volumeStepActions()}
         />
       </List.Section>
 
-      <List.Section title="Quick Levels">
+      <List.Section title="Presets">
         {VOLUMES.map((v) => (
           <List.Item
             key={v}
@@ -142,30 +158,13 @@ export default function Command() {
             subtitle={volumeBar(v)}
             icon={v === volume ? { source: Icon.Checkmark, tintColor: Color.Green } : Icon.SpeakerOn}
             accessories={v === volume ? [{ tag: { value: "Active", color: Color.Green } }] : undefined}
-            actions={
-              <ActionPanel>
-                <Action
-                  title={`Set Volume to ${percent(v)}`}
-                  icon={Icon.SpeakerOn}
-                  onAction={() => apply(`Volume ${percent(v)}`, () => setVolume(v))}
-                />
-                <Action
-                  title="Set Custom Volume…"
-                  icon={Icon.Pencil}
-                  onAction={() =>
-                    push(
-                      <CustomVolumeForm
-                        initialValue={volume}
-                        onSave={async (level) => {
-                          await setVolume(level);
-                          revalidate();
-                        }}
-                      />,
-                    )
-                  }
-                />
-              </ActionPanel>
-            }
+            actions={volumeStepActions(
+              <Action
+                title={`Set Volume to ${percent(v)}`}
+                icon={Icon.SpeakerOn}
+                onAction={() => apply(`Volume ${percent(v)}`, () => setVolume(v))}
+              />,
+            )}
           />
         ))}
       </List.Section>

@@ -15,7 +15,7 @@ import {
   VOLUMES,
 } from "./audio-logic";
 import { getFavorites, toggleFavorite } from "./favorites";
-import { emojiCardDataUri, getCategoryEmoji, getSoundEmoji, volumeBar } from "./sound-emojis";
+import { getCategoryIcon, getSoundIcon, volumeBar } from "./sound-theme";
 import { categories, Category, findCategoryForSound, findSound, FIRE_SOUND_ID, RAIN_SOUND_ID, Sound } from "./sounds";
 
 const decreaseVolumeShortcut: Keyboard.Shortcut = {
@@ -45,7 +45,7 @@ function isBuiltIn(id: string): boolean {
 function ToggleLayoutAction({ layout, onToggleLayout }: { layout: "detail" | "grid"; onToggleLayout: () => void }) {
   return (
     <Action
-      title={layout === "grid" ? "Switch to Detail View" : "Switch to Card Grid"}
+      title={layout === "grid" ? "Switch to Detail View" : "Switch to Icon Grid"}
       icon={layout === "grid" ? Icon.Sidebar : Icon.AppWindowGrid3x3}
       onAction={onToggleLayout}
       shortcut={{
@@ -64,49 +64,55 @@ function buildDetailMarkdown(
   isFavorited: boolean,
   effectsOn: boolean,
 ): string {
-  const emoji = getSoundEmoji(sound.id);
   const volume = state?.volume ?? 0.75;
   const isPlaying = state?.playingId === sound.id && !!state.pid;
   const currentSound = state?.playingId ? findSound(state.playingId) : undefined;
 
   const lines: string[] = [];
-  lines.push(`# ${emoji}  ${sound.label}${isFavorited && !isBuiltIn(sound.id) ? "  ⭐" : ""}`);
+  lines.push(`# ${sound.label}${isFavorited && !isBuiltIn(sound.id) ? "  ★" : ""}`);
   lines.push("");
 
   if (sound.kind === "local") {
     if (sound.id === RAIN_SOUND_ID) {
       lines.push(
-        effectsOn ? "*Layered rain with distant thunder and heavy rain swells.*" : "*Steady rain loop (layered effects off).*",
+        effectsOn
+          ? "Layered rain soundscape with distant thunder and heavy rain swells."
+          : "Steady rain loop with ambient effects turned off.",
       );
     } else if (sound.id === FIRE_SOUND_ID) {
       lines.push(
-        effectsOn ? "*Layered fireplace with warm crackles and soft pops.*" : "*Steady fireplace loop (layered effects off).*",
+        effectsOn
+          ? "Layered fireplace ambience with warm crackles and soft pops."
+          : "Steady fireplace loop with ambient effects turned off.",
       );
     } else {
-      lines.push("*Built-in soundscape, ready offline.*");
+      lines.push("Built-in soundscape, ready offline.");
     }
     lines.push("");
   } else if (cached) {
-    lines.push("*Downloaded and cached locally for instant playback.*");
+    lines.push("Cached locally for instant, loudness-matched playback.");
     lines.push("");
   } else {
-    lines.push("*Downloads once on first play and is loudness-matched automatically.*");
+    lines.push("Downloads once on first play and automatically matches your loudness ceiling.");
     lines.push("");
   }
 
+  lines.push("---");
+  lines.push("");
+
   if (isPlaying) {
-    lines.push("### 🟢 Now Playing");
-    lines.push(`\`${volumeBar(volume)}\` **${percent(volume)}**`);
+    lines.push(`### Now Playing`);
+    lines.push(`\`${volumeBar(volume, 12)}\`  **${percent(volume)}**`);
+  } else if (currentSound) {
+    lines.push(`### ${category.title}`);
+    lines.push(`Currently playing **${currentSound.label}** at \`${volumeBar(volume, 8)}\` **${percent(volume)}**.`);
     lines.push("");
+    lines.push("Press `↵` to switch to this sound.");
   } else {
     lines.push(`### ${category.title}`);
-    lines.push("Press `↵` to play this sound.");
+    lines.push(`Volume: \`${volumeBar(volume, 12)}\`  **${percent(volume)}**`);
     lines.push("");
-    lines.push("---");
-    if (currentSound) {
-      lines.push(`**Playing:** ${getSoundEmoji(currentSound.id)} ${currentSound.label}`);
-    }
-    lines.push(`**Volume:** \`${volumeBar(volume, 8)}\` ${percent(volume)}`);
+    lines.push("Press `↵` to start listening.");
   }
 
   return lines.join("\n");
@@ -162,8 +168,8 @@ export default function Command() {
   const otherCategories = categories.filter((c) => c.id !== "featured");
 
   const navigationTitle = playingSound
-    ? `Rain Sounds · ${getSoundEmoji(playingSound.id)} ${playingSound.label} · ${percent(volume)}`
-    : `Rain Sounds · Volume ${percent(volume)}`;
+    ? `Rain Sounds — ${playingSound.label} · ${percent(volume)}`
+    : `Rain Sounds — Volume ${percent(volume)}`;
 
   const stopAction = (
     <Action
@@ -215,7 +221,7 @@ export default function Command() {
   function renderSoundItem(sound: Sound, category: Category) {
     const isPlaying = playingId === sound.id;
     const isFav = favoriteSet.has(sound.id);
-    const emoji = getSoundEmoji(sound.id);
+    const icon = getSoundIcon(sound.id);
     const cached = isCached(sound);
 
     const actions = (
@@ -261,15 +267,17 @@ export default function Command() {
         <Grid.Item
           key={sound.id}
           id={sound.id}
-          title={`${sound.label}${isFav ? " ⭐" : ""}`}
-          subtitle={isPlaying ? `● ${percent(volume)}` : sound.kind === "local" ? "Built-in" : undefined}
-          content={emojiCardDataUri(sound.id, category.id, isPlaying)}
+          title={sound.label}
+          subtitle={isPlaying ? percent(volume) : sound.kind === "local" ? "Built-in" : undefined}
+          content={isPlaying ? { source: icon.source, tintColor: Color.Green } : icon}
           accessory={
-            sound.kind === "remote" && !cached
-              ? { icon: Icon.Download, tooltip: "Downloads on first play" }
-              : isPlaying
-                ? { icon: { source: Icon.SpeakerOn, tintColor: Color.Green }, tooltip: "Playing" }
-                : undefined
+            isPlaying
+              ? { icon: { source: Icon.SpeakerOn, tintColor: Color.Green }, tooltip: "Playing" }
+              : isFav
+                ? { icon: { source: Icon.Star, tintColor: Color.Yellow }, tooltip: "Pinned favorite" }
+                : sound.kind === "remote" && !cached
+                  ? { icon: Icon.Download, tooltip: "Downloads on first play" }
+                  : undefined
           }
           keywords={keywords}
           actions={actions}
@@ -281,13 +289,13 @@ export default function Command() {
       <List.Item
         key={sound.id}
         id={sound.id}
-        icon={emoji}
+        icon={isPlaying ? { source: icon.source, tintColor: Color.Green } : icon}
         title={sound.label}
         keywords={keywords}
         accessories={[
           ...(isFav ? [{ icon: { source: Icon.Star, tintColor: Color.Yellow }, tooltip: "Pinned favorite" }] : []),
           ...(sound.kind === "remote" && !cached ? [{ icon: Icon.Download, tooltip: "Downloads on first play" }] : []),
-          ...(isPlaying ? [{ tag: { value: `● ${percent(volume)}`, color: Color.Green } }] : []),
+          ...(isPlaying ? [{ tag: { value: percent(volume), color: Color.Green } }] : []),
         ]}
         detail={
           <List.Item.Detail
@@ -296,7 +304,8 @@ export default function Command() {
               <List.Item.Detail.Metadata>
                 <List.Item.Detail.Metadata.Label
                   title="Category"
-                  text={`${getCategoryEmoji(category.id)} ${category.title}`}
+                  text={category.title}
+                  icon={getCategoryIcon(category.id)}
                 />
                 <List.Item.Detail.Metadata.TagList title="Status">
                   {isPlaying ? (
@@ -309,7 +318,7 @@ export default function Command() {
                   ) : cached ? (
                     <List.Item.Detail.Metadata.TagList.Item text="Cached" color={Color.Purple} />
                   ) : (
-                    <List.Item.Detail.Metadata.TagList.Item text="Online" color={Color.SecondaryText} />
+                    <List.Item.Detail.Metadata.TagList.Item text="Downloads Once" color={Color.SecondaryText} />
                   )}
                   {isFav && <List.Item.Detail.Metadata.TagList.Item text="Favorite" color={Color.Yellow} />}
                 </List.Item.Detail.Metadata.TagList>
@@ -321,8 +330,14 @@ export default function Command() {
                   />
                 )}
                 <List.Item.Detail.Metadata.Separator />
-                <List.Item.Detail.Metadata.Label title="Shortcuts" text="↵ Play / Stop · ⌘F Pin · ⌘- / ⌘= Vol" />
-                <List.Item.Detail.Metadata.Label title="Controls" text="⌘⇧V Level · ⌘L Grid · ⌃⇧X Stop" />
+                <List.Item.Detail.Metadata.Label title="Play / Stop" text="↵" />
+                {!isBuiltIn(sound.id) && (
+                  <List.Item.Detail.Metadata.Label title={isFav ? "Unpin Favorite" : "Pin Favorite"} text="⌘F" />
+                )}
+                <List.Item.Detail.Metadata.Label title="Volume ±5%" text="⌘= / ⌘-" />
+                <List.Item.Detail.Metadata.Label title="Quick Levels" text="⌘⇧V" />
+                <List.Item.Detail.Metadata.Label title="Switch View" text="⌘L" />
+                <List.Item.Detail.Metadata.Label title="Stop Sound" text="⌃⇧X" />
               </List.Item.Detail.Metadata>
             }
           />
@@ -343,7 +358,7 @@ export default function Command() {
   if (filter === "all") {
     sections.push({
       key: "featured-and-favorites",
-      title: pinnedSounds.length > 0 ? "⭐ Featured & Favorites" : "✨ Featured (Built-in)",
+      title: pinnedSounds.length > 0 ? "Featured & Favorites" : "Featured",
       items: topSectionSounds.map((s) => ({
         sound: s,
         category: findCategoryForSound(s.id) ?? featuredCategory,
@@ -354,14 +369,14 @@ export default function Command() {
       if (!list.length) continue;
       sections.push({
         key: c.id,
-        title: `${getCategoryEmoji(c.id)} ${c.title}`,
+        title: c.title,
         items: list.map((s) => ({ sound: s, category: c })),
       });
     }
   } else if (filter === "favorites") {
     sections.push({
       key: "favorites",
-      title: "⭐ Favorites & Built-in",
+      title: "Favorites & Built-in",
       items: topSectionSounds.map((s) => ({
         sound: s,
         category: findCategoryForSound(s.id) ?? featuredCategory,
@@ -372,7 +387,7 @@ export default function Command() {
     if (cat) {
       sections.push({
         key: cat.id,
-        title: `${getCategoryEmoji(cat.id)} ${cat.title}`,
+        title: cat.title,
         items: cat.sounds.map((s) => ({ sound: s, category: cat })),
       });
     }
@@ -381,12 +396,11 @@ export default function Command() {
   if (layout === "grid") {
     return (
       <Grid
-        columns={4}
-        aspectRatio="1"
-        inset={Grid.Inset.Small}
+        columns={5}
+        inset={Grid.Inset.Large}
         isLoading={isLoading || !!busy}
         navigationTitle={navigationTitle}
-        searchBarPlaceholder="Find a sound to play…"
+        searchBarPlaceholder="Search sounds…"
         searchText={searchText}
         onSearchTextChange={setSearchText}
         filtering
@@ -395,11 +409,11 @@ export default function Command() {
         actions={layoutActions}
         searchBarAccessory={
           <Grid.Dropdown tooltip="Filter Category" value={filter} onChange={setFilter}>
-            <Grid.Dropdown.Item title="🎧  All Sounds" value="all" />
-            <Grid.Dropdown.Item title="⭐  Favorites" value="favorites" />
+            <Grid.Dropdown.Item title="All Sounds" value="all" icon={Icon.Music} />
+            <Grid.Dropdown.Item title="Favorites" value="favorites" icon={Icon.Star} />
             <Grid.Dropdown.Section title="Categories">
-              {categories.map((c) => (
-                <Grid.Dropdown.Item key={c.id} title={`${getCategoryEmoji(c.id)}  ${c.title}`} value={c.id} />
+              {otherCategories.map((c) => (
+                <Grid.Dropdown.Item key={c.id} title={c.title} value={c.id} icon={getCategoryIcon(c.id)} />
               ))}
             </Grid.Dropdown.Section>
           </Grid.Dropdown>
@@ -419,7 +433,7 @@ export default function Command() {
       isShowingDetail
       isLoading={isLoading || !!busy}
       navigationTitle={navigationTitle}
-      searchBarPlaceholder="Find a sound to play…"
+      searchBarPlaceholder="Search sounds…"
       searchText={searchText}
       onSearchTextChange={setSearchText}
       filtering
@@ -428,11 +442,11 @@ export default function Command() {
       actions={layoutActions}
       searchBarAccessory={
         <List.Dropdown tooltip="Filter Category" value={filter} onChange={setFilter}>
-          <List.Dropdown.Item title="🎧  All Sounds" value="all" />
-          <List.Dropdown.Item title="⭐  Favorites" value="favorites" />
+          <List.Dropdown.Item title="All Sounds" value="all" icon={Icon.Music} />
+          <List.Dropdown.Item title="Favorites" value="favorites" icon={Icon.Star} />
           <List.Dropdown.Section title="Categories">
-            {categories.map((c) => (
-              <List.Dropdown.Item key={c.id} title={`${getCategoryEmoji(c.id)}  ${c.title}`} value={c.id} />
+            {otherCategories.map((c) => (
+              <List.Dropdown.Item key={c.id} title={c.title} value={c.id} icon={getCategoryIcon(c.id)} />
             ))}
           </List.Dropdown.Section>
         </List.Dropdown>

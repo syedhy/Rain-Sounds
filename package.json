@@ -66,20 +66,8 @@
     {
       "name": "set-volume",
       "title": "Set Volume",
-      "description": "Adjust the playback volume (5–100%)",
+      "description": "Adjust the playback volume with presets, shortcuts, or a custom level",
       "mode": "view"
-    },
-    {
-      "name": "volume-up",
-      "title": "Volume Up",
-      "description": "Increase volume by 10%",
-      "mode": "no-view"
-    },
-    {
-      "name": "volume-down",
-      "title": "Volume Down",
-      "description": "Decrease volume by 10%",
-      "mode": "no-view"
     },
     {
       "name": "stop-sounds",
