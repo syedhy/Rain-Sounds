@@ -70,7 +70,7 @@ export default function Command() {
   const { data: state, isLoading, revalidate } = usePromise(async () => getState());
   const { push } = useNavigation();
 
-  const volume = state?.volume ?? 0.75;
+  const volume = state?.volume ?? 0.5;
   const playingSound = state?.playingId && state.pid ? findSound(state.playingId) : undefined;
 
   async function apply(label: string, fn: () => Promise<void>) {

@@ -1,6 +1,6 @@
 import { Action, ActionPanel, Color, Grid, Icon, Keyboard, List, showToast, Toast } from "@raycast/api";
-import { showFailureToast, useCachedState, usePromise } from "@raycast/utils";
-import { useRef, useState } from "react";
+import { showFailureToast, useCachedState } from "@raycast/utils";
+import { useState } from "react";
 import {
   accentLayersEnabled,
   getState,
@@ -56,62 +56,45 @@ function ToggleLayoutAction({ layout, onToggleLayout }: { layout: "detail" | "gr
   );
 }
 
+function soundDescription(sound: Sound, category: Category, cached: boolean, effectsOn: boolean): string {
+  if (sound.id === RAIN_SOUND_ID) {
+    return effectsOn
+      ? "Built-in rain loop with soft distant thunder and swells."
+      : "Steady built-in rain loop.";
+  }
+  if (sound.id === FIRE_SOUND_ID) {
+    return effectsOn
+      ? "Built-in fireplace loop with warm crackles and pops."
+      : "Steady built-in fireplace loop.";
+  }
+  if (cached) {
+    return `${category.title} ambience, cached offline.`;
+  }
+  return `${category.title} ambience. Downloads once on first play.`;
+}
+
 function buildDetailMarkdown(
   sound: Sound,
   category: Category,
-  state: PlayerState | undefined,
+  state: PlayerState,
   cached: boolean,
   isFavorited: boolean,
   effectsOn: boolean,
 ): string {
-  const volume = state?.volume ?? 0.75;
-  const isPlaying = state?.playingId === sound.id && !!state.pid;
-  const currentSound = state?.playingId ? findSound(state.playingId) : undefined;
+  const isPlaying = state.playingId === sound.id && !!state.pid;
+  const description = soundDescription(sound, category, cached, effectsOn);
 
   const lines: string[] = [];
   lines.push(`# ${sound.label}${isFavorited && !isBuiltIn(sound.id) ? "  ★" : ""}`);
   lines.push("");
-
-  if (sound.kind === "local") {
-    if (sound.id === RAIN_SOUND_ID) {
-      lines.push(
-        effectsOn
-          ? "Layered rain soundscape with distant thunder and heavy rain swells."
-          : "Steady rain loop with ambient effects turned off.",
-      );
-    } else if (sound.id === FIRE_SOUND_ID) {
-      lines.push(
-        effectsOn
-          ? "Layered fireplace ambience with warm crackles and soft pops."
-          : "Steady fireplace loop with ambient effects turned off.",
-      );
-    } else {
-      lines.push("Built-in soundscape, ready offline.");
-    }
-    lines.push("");
-  } else if (cached) {
-    lines.push("Cached locally for instant, loudness-matched playback.");
-    lines.push("");
-  } else {
-    lines.push("Downloads once on first play and automatically matches your loudness ceiling.");
-    lines.push("");
-  }
-
-  lines.push("---");
+  lines.push(description);
   lines.push("");
 
   if (isPlaying) {
-    lines.push(`### Now Playing`);
-    lines.push(`\`${volumeBar(volume, 12)}\`  **${percent(volume)}**`);
-  } else if (currentSound) {
-    lines.push(`### ${category.title}`);
-    lines.push(`Currently playing **${currentSound.label}** at \`${volumeBar(volume, 8)}\` **${percent(volume)}**.`);
+    lines.push(`\`${volumeBar(state.volume, 12)}\`  **${percent(state.volume)}**`);
     lines.push("");
-    lines.push("Press `↵` to switch to this sound.");
+    lines.push("Press `↵` to stop.");
   } else {
-    lines.push(`### ${category.title}`);
-    lines.push(`Volume: \`${volumeBar(volume, 12)}\`  **${percent(volume)}**`);
-    lines.push("");
     lines.push("Press `↵` to start listening.");
   }
 
@@ -119,21 +102,16 @@ function buildDetailMarkdown(
 }
 
 export default function Command() {
-  const { data: state, isLoading, revalidate } = usePromise(async () => getState());
+  const [state, setState] = useState<PlayerState>(() => getState());
   const [favorites, setFavorites] = useState<string[]>(() => getFavorites());
-  const [busy, setBusy] = useState<string>();
-  const pendingActions = useRef(0);
+  const [busy, setBusy] = useState(false);
   const [filter, setFilter] = useState("all");
   const [layout, setLayout] = useCachedState<"detail" | "grid">("view-layout", "detail");
-  const [searchText, setSearchText] = useState("");
-  const [selectedItemId, setSelectedItemId] = useState<string>();
   const toggleLayout = () => setLayout((current) => (current === "grid" ? "detail" : "grid"));
   const effectsOn = accentLayersEnabled();
 
-  async function run(id: string, title: string, fn: () => unknown, interrupt = false) {
-    if (pendingActions.current && !interrupt) return;
-    pendingActions.current++;
-    setBusy(id);
+  async function run(title: string, fn: () => unknown) {
+    setBusy(true);
     const toast = showToast({ style: Toast.Style.Animated, title }).catch(() => undefined);
     try {
       await fn();
@@ -142,8 +120,8 @@ export default function Command() {
       (await toast)?.hide();
       await showFailureToast(e, { title: "Rain Sounds" });
     } finally {
-      if (--pendingActions.current === 0) setBusy(undefined);
-      revalidate();
+      setState(getState());
+      setBusy(false);
     }
   }
 
@@ -157,8 +135,8 @@ export default function Command() {
     });
   }
 
-  const volume = state?.volume ?? 0.75;
-  const playingId = state?.pid ? state.playingId : undefined;
+  const volume = state.volume;
+  const playingId = state.pid ? state.playingId : undefined;
   const playingSound = playingId ? findSound(playingId) : undefined;
   const favoriteSet = new Set(favorites);
 
@@ -169,7 +147,7 @@ export default function Command() {
 
   const navigationTitle = playingSound
     ? `Rain Sounds — ${playingSound.label} · ${percent(volume)}`
-    : `Rain Sounds — Volume ${percent(volume)}`;
+    : `Rain Sounds — ${percent(volume)}`;
 
   const stopAction = (
     <Action
@@ -177,7 +155,7 @@ export default function Command() {
       icon={Icon.StopFilled}
       style={Action.Style.Destructive}
       shortcut={Keyboard.Shortcut.Common.RemoveAll}
-      onAction={() => run("*", "Stopping sound", stopSound, true)}
+      onAction={() => run("Stopping sound", stopSound)}
     />
   );
 
@@ -189,9 +167,7 @@ export default function Command() {
         shortcut={decreaseVolumeShortcut}
         onAction={() => {
           const next = stepVolume(volume, -1);
-          if (next !== volume) {
-            run("*", `Volume ${percent(next)}`, () => setVolume(next), true);
-          }
+          if (next !== volume) run(`Volume ${percent(next)}`, () => setVolume(next));
         }}
       />
       <Action
@@ -200,9 +176,7 @@ export default function Command() {
         shortcut={increaseVolumeShortcut}
         onAction={() => {
           const next = stepVolume(volume, 1);
-          if (next !== volume) {
-            run("*", `Volume ${percent(next)}`, () => setVolume(next), true);
-          }
+          if (next !== volume) run(`Volume ${percent(next)}`, () => setVolume(next));
         }}
       />
       <ActionPanel.Submenu title="Set Volume" icon={Icon.SpeakerOn} shortcut={setVolumeShortcut}>
@@ -211,7 +185,7 @@ export default function Command() {
             key={v}
             title={percent(v)}
             icon={v === volume ? Icon.Checkmark : undefined}
-            onAction={() => run("*", `Volume ${percent(v)}`, () => setVolume(v), true)}
+            onAction={() => run(`Volume ${percent(v)}`, () => setVolume(v))}
           />
         ))}
       </ActionPanel.Submenu>
@@ -227,21 +201,13 @@ export default function Command() {
     const actions = (
       <ActionPanel>
         {isPlaying ? (
-          <Action
-            title="Stop"
-            icon={Icon.Stop}
-            onAction={() => run(sound.id, `Stopping ${sound.label}`, stopSound, true)}
-          />
+          <Action title="Stop" icon={Icon.Stop} onAction={() => run(`Stopping ${sound.label}`, stopSound)} />
         ) : (
-          <Action
-            title="Play"
-            icon={Icon.Play}
-            onAction={() => run(sound.id, `Playing ${sound.label}`, () => play(sound.id), true)}
-          />
+          <Action title="Play" icon={Icon.Play} onAction={() => run(`Playing ${sound.label}`, () => play(sound.id))} />
         )}
         {!isBuiltIn(sound.id) && (
           <Action
-            title={isFav ? "Unpin from Top" : "Pin to Favorites"}
+            title={isFav ? "Unpin Favorite" : "Pin Favorite"}
             icon={isFav ? Icon.StarDisabled : Icon.Star}
             shortcut={favoriteShortcut}
             onAction={() => handleToggleFavorite(sound)}
@@ -259,25 +225,22 @@ export default function Command() {
       sound.id,
       category.title,
       ...(isFav ? ["favorite", "pinned", "star"] : []),
-      ...(sound.kind === "local" ? ["builtin", "built-in", "offline", "layered"] : []),
+      ...(sound.kind === "local" ? ["builtin", "built-in", "offline"] : []),
     ];
 
     if (layout === "grid") {
       return (
         <Grid.Item
           key={sound.id}
-          id={sound.id}
           title={sound.label}
-          subtitle={isPlaying ? percent(volume) : sound.kind === "local" ? "Built-in" : undefined}
+          subtitle={isPlaying ? percent(volume) : undefined}
           content={isPlaying ? { source: icon.source, tintColor: Color.Green } : icon}
           accessory={
             isPlaying
               ? { icon: { source: Icon.SpeakerOn, tintColor: Color.Green }, tooltip: "Playing" }
               : isFav
                 ? { icon: { source: Icon.Star, tintColor: Color.Yellow }, tooltip: "Pinned favorite" }
-                : sound.kind === "remote" && !cached
-                  ? { icon: Icon.Download, tooltip: "Downloads on first play" }
-                  : undefined
+                : undefined
           }
           keywords={keywords}
           actions={actions}
@@ -288,13 +251,11 @@ export default function Command() {
     return (
       <List.Item
         key={sound.id}
-        id={sound.id}
         icon={isPlaying ? { source: icon.source, tintColor: Color.Green } : icon}
         title={sound.label}
         keywords={keywords}
         accessories={[
           ...(isFav ? [{ icon: { source: Icon.Star, tintColor: Color.Yellow }, tooltip: "Pinned favorite" }] : []),
-          ...(sound.kind === "remote" && !cached ? [{ icon: Icon.Download, tooltip: "Downloads on first play" }] : []),
           ...(isPlaying ? [{ tag: { value: percent(volume), color: Color.Green } }] : []),
         ]}
         detail={
@@ -302,42 +263,12 @@ export default function Command() {
             markdown={buildDetailMarkdown(sound, category, state, cached, isFav, effectsOn)}
             metadata={
               <List.Item.Detail.Metadata>
-                <List.Item.Detail.Metadata.Label
-                  title="Category"
-                  text={category.title}
-                  icon={getCategoryIcon(category.id)}
-                />
-                <List.Item.Detail.Metadata.TagList title="Status">
-                  {isPlaying ? (
-                    <List.Item.Detail.Metadata.TagList.Item text="Playing" color={Color.Green} />
-                  ) : (
-                    <List.Item.Detail.Metadata.TagList.Item text="Ready" color={Color.SecondaryText} />
-                  )}
-                  {sound.kind === "local" ? (
-                    <List.Item.Detail.Metadata.TagList.Item text="Built-in" color={Color.Blue} />
-                  ) : cached ? (
-                    <List.Item.Detail.Metadata.TagList.Item text="Cached" color={Color.Purple} />
-                  ) : (
-                    <List.Item.Detail.Metadata.TagList.Item text="Downloads Once" color={Color.SecondaryText} />
-                  )}
-                  {isFav && <List.Item.Detail.Metadata.TagList.Item text="Favorite" color={Color.Yellow} />}
-                </List.Item.Detail.Metadata.TagList>
                 <List.Item.Detail.Metadata.Label title="Volume" text={percent(volume)} />
-                {sound.kind === "local" && (
-                  <List.Item.Detail.Metadata.Label
-                    title="Effects"
-                    text={effectsOn ? "Thunder / Crackles On" : "Steady Base Only"}
-                  />
-                )}
                 <List.Item.Detail.Metadata.Separator />
-                <List.Item.Detail.Metadata.Label title="Play / Stop" text="↵" />
                 {!isBuiltIn(sound.id) && (
                   <List.Item.Detail.Metadata.Label title={isFav ? "Unpin Favorite" : "Pin Favorite"} text="⌘F" />
                 )}
                 <List.Item.Detail.Metadata.Label title="Volume ±5%" text="⌘= / ⌘-" />
-                <List.Item.Detail.Metadata.Label title="Quick Levels" text="⌘⇧V" />
-                <List.Item.Detail.Metadata.Label title="Switch View" text="⌘L" />
-                <List.Item.Detail.Metadata.Label title="Stop Sound" text="⌃⇧X" />
               </List.Item.Detail.Metadata>
             }
           />
@@ -346,13 +277,6 @@ export default function Command() {
       />
     );
   }
-
-  const layoutActions = (
-    <ActionPanel>
-      {(playingSound || busy) && stopAction}
-      <ToggleLayoutAction layout={layout} onToggleLayout={toggleLayout} />
-    </ActionPanel>
-  );
 
   const sections: { key: string; title: string; items: { sound: Sound; category: Category }[] }[] = [];
   if (filter === "all") {
@@ -393,19 +317,22 @@ export default function Command() {
     }
   }
 
+  const layoutActions = (
+    <ActionPanel>
+      {(playingSound || busy) && stopAction}
+      <ToggleLayoutAction layout={layout} onToggleLayout={toggleLayout} />
+    </ActionPanel>
+  );
+
   if (layout === "grid") {
     return (
       <Grid
         columns={5}
         inset={Grid.Inset.Large}
-        isLoading={isLoading || !!busy}
+        isLoading={busy}
         navigationTitle={navigationTitle}
         searchBarPlaceholder="Search sounds…"
-        searchText={searchText}
-        onSearchTextChange={setSearchText}
         filtering
-        selectedItemId={selectedItemId}
-        onSelectionChange={(id) => setSelectedItemId(id ?? undefined)}
         actions={layoutActions}
         searchBarAccessory={
           <Grid.Dropdown tooltip="Filter Category" value={filter} onChange={setFilter}>
@@ -431,14 +358,10 @@ export default function Command() {
   return (
     <List
       isShowingDetail
-      isLoading={isLoading || !!busy}
+      isLoading={busy}
       navigationTitle={navigationTitle}
       searchBarPlaceholder="Search sounds…"
-      searchText={searchText}
-      onSearchTextChange={setSearchText}
       filtering
-      selectedItemId={selectedItemId}
-      onSelectionChange={(id) => setSelectedItemId(id ?? undefined)}
       actions={layoutActions}
       searchBarAccessory={
         <List.Dropdown tooltip="Filter Category" value={filter} onChange={setFilter}>

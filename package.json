@@ -34,7 +34,7 @@
       "description": "Starting volume before you adjust it",
       "type": "dropdown",
       "required": false,
-      "default": "75",
+      "default": "50",
       "data": [
         { "title": "10%", "value": "10" },
         { "title": "25%", "value": "25" },

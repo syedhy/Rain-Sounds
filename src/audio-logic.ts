@@ -19,14 +19,14 @@ const LOCK_STALE_MS = 10_000;
 const LOCK_TIMEOUT_MS = 5_000;
 
 export const VOLUMES = [0.1, 0.25, 0.5, 0.75, 1];
-export const DEFAULT_VOLUME = 0.75;
+export const DEFAULT_VOLUME = 0.5;
 
 const MIN_VOLUME = 0.05;
 const VOLUME_STEP = 0.05;
 
-// Matches our gentle normalized built-in Rain & Fire base loops (-31.6 LUFS).
-const TARGET_LUFS = -31.5;
-const MIN_GAIN = 0.12;
+// Matches our whisper-gentle normalized built-in Rain & Fire base loops (-37.6 LUFS).
+const TARGET_LUFS = -37.5;
+const MIN_GAIN = 0.06;
 const MAX_GAIN = 2.0;
 
 // Measured raw LUFS fallback values for representative remote tracks if ffmpeg isn't available.

@@ -17,16 +17,16 @@ Gentle, equalized rain, fire, and ambient background sounds for macOS with a cri
 
 - **Menu Bar Icon**: Show/hide the menu bar icon while a sound is playing.
 - **Layered Effects (Thunder & Crackles)**: Toggle random thunder/heavy rain swells and fire crackles/pops on or off for steady base loops.
-- **Default Volume**: Starting volume before you adjust it (`75%` default).
+- **Default Volume**: Starting volume before you adjust it (`50%` default).
 
 ## Audio Equalization
 
-All built-in Rain and Fire audio files are loudness-normalized to a gentle **`-31.5 LUFS`** target so even `100%` stays calm and comfortable. Remote tracks measure their raw LUFS once on first play via `ffmpeg` (`ebur128`, cached in `loudness-lufs.json`) and scale automatically to the same `-31.5 LUFS` target:
+All built-in Rain and Fire audio files are loudness-normalized to a gentle **`-37.5 LUFS`** target so even `100%` stays soft and comfortable, and the `50%` default sits softly in the background. Remote tracks measure their raw LUFS once on first play via `ffmpeg` (`ebur128`, cached in `loudness-lufs.json`) and scale automatically to the same `-37.5 LUFS` target:
 
-- `rain_base.wav`: `-31.6 LUFS` (`-13.5 dBFS` peak)
-- `fire_base.wav`: `-31.6 LUFS` (`-12.7 dBFS` peak)
-- Accent layers (`rain_heavy`, `rain_thunder_1`, `rain_thunder_2`, `fire_crackle_1`, `fire_crackle_2`): `-34.0 LUFS`
-- `fire_pop.wav`: `-46.1 LUFS` (`-13.7 dBFS` peak)
+- `rain_base.wav`: `-37.7 LUFS` (`-19.5 dBFS` peak)
+- `fire_base.wav`: `-37.6 LUFS` (`-18.8 dBFS` peak)
+- Accent layers (`rain_heavy`, `rain_thunder_1`, `rain_thunder_2`, `fire_crackle_1`, `fire_crackle_2`): `-40.0 LUFS`
+- `fire_pop.wav`: `-52.1 LUFS` (`-19.7 dBFS` peak)
 
 ## Credits
 
