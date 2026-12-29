@@ -15,7 +15,7 @@ const stateFile = path.join(environment.supportPath, "player.json");
 const lufsCacheFile = path.join(environment.supportPath, "loudness-lufs.json");
 const lockDir = path.join(environment.supportPath, "player.lock");
 const cacheDir = path.join(environment.supportPath, "sounds");
-const LOCK_STALE_MS = 10_000;
+const LOCK_STALE_MS = 2_000;
 const LOCK_TIMEOUT_MS = 5_000;
 
 export const VOLUMES = [0.1, 0.25, 0.5, 0.75, 1];
@@ -90,17 +90,55 @@ function soundMarker(id: string): string {
 
 function ownsProcess(pid: number, marker: string): boolean {
   try {
-    const out = execFileSync("/bin/ps", ["-ww", "-o", "command=", "-p", String(pid)], { encoding: "utf8" });
-    return out.includes(marker);
+    const out = execFileSync("/bin/ps", ["-ww", "-o", "stat=,command=", "-p", String(pid)], {
+      encoding: "utf8",
+      stdio: ["ignore", "pipe", "ignore"],
+    }).trim();
+    if (!out) return false;
+    const match = /^(\S+)\s+(.*)$/.exec(out);
+    if (!match) return false;
+    const [, stat, command] = match;
+    // Ignore zombie/defunct processes so dead sounds never show as playing.
+    if (stat.includes("Z")) return false;
+    return command.includes(marker);
   } catch {
     return false;
   }
 }
 
+function groupHasLiveProcess(pid: number): boolean {
+  try {
+    const out = execFileSync("/bin/ps", ["-o", "stat=", "-g", String(pid)], {
+      encoding: "utf8",
+      stdio: ["ignore", "pipe", "ignore"],
+    });
+    return out
+      .split("\n")
+      .map((line) => line.trim())
+      .some((stat) => stat.length > 0 && !stat.includes("Z"));
+  } catch {
+    return false;
+  }
+}
+
+const sleepCell = new Int32Array(new SharedArrayBuffer(4));
+
 function killGroup(pid: number) {
   for (const target of [-pid, pid]) {
     try {
       process.kill(target, "SIGTERM");
+    } catch {
+      continue;
+    }
+  }
+  // Verify teardown quickly and fall back to SIGKILL so no orphan audio/wrapper remains.
+  for (let i = 0; i < 3; i++) {
+    if (!groupHasLiveProcess(pid)) return;
+    Atomics.wait(sleepCell, 0, 0, 40);
+  }
+  for (const target of [-pid, pid]) {
+    try {
+      process.kill(target, "SIGKILL");
     } catch {
       continue;
     }
@@ -208,8 +246,6 @@ function writeState(state: PlayerState) {
   fs.renameSync(tmp, stateFile);
 }
 
-const sleepCell = new Int32Array(new SharedArrayBuffer(4));
-
 function isStaleLock(): boolean {
   try {
     return Date.now() - fs.statSync(lockDir).mtimeMs > LOCK_STALE_MS;
@@ -240,7 +276,16 @@ function withLock<T>(fn: () => T): T {
 }
 
 function reconcile(state: PlayerState): boolean {
-  if (state.playingId && state.pid && !ownsProcess(state.pid, soundMarker(state.playingId))) {
+  if (!state.playingId || !state.pid) {
+    if (state.playingId || state.pid) {
+      delete state.playingId;
+      delete state.pid;
+      return true;
+    }
+    return false;
+  }
+  const marker = soundMarker(state.playingId);
+  if (!ownsProcess(state.pid, marker) || !groupHasLiveProcess(state.pid)) {
     delete state.playingId;
     delete state.pid;
     return true;

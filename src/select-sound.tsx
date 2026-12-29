@@ -273,21 +273,10 @@ export default function Command() {
             metadata={
               <List.Item.Detail.Metadata>
                 <List.Item.Detail.Metadata.Label
-                  title="Sound"
-                  text={sound.label}
-                  icon={isPlaying ? { source: icon.source, tintColor: Color.Green } : icon}
-                />
-                <List.Item.Detail.Metadata.Label
                   title="Category"
                   text={category.title}
                   icon={getCategoryIcon(category.id)}
                 />
-                <List.Item.Detail.Metadata.Label
-                  title="Source"
-                  text={sound.kind === "local" ? "Built-in" : cached ? "Cached Offline" : "Downloads Once"}
-                />
-                <List.Item.Detail.Metadata.Separator />
-                <List.Item.Detail.Metadata.Label title="Volume" text={percent(volume)} />
                 <List.Item.Detail.Metadata.Separator />
                 <List.Item.Detail.Metadata.Label title="Play / Stop" text="↵" />
                 {!isBuiltIn(sound.id) && (

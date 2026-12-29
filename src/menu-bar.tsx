@@ -11,7 +11,9 @@ function open(name: string) {
 }
 
 export default function Command() {
-  const [state, setState] = useState(() => getState());
+  // Always read live validated process state on render so stale/stopped sounds never appear.
+  const [, setTick] = useState(0);
+  const state = getState();
   const favorites = getFavorites();
   const { showMenuBarIcon } = getPreferenceValues<Preferences.MenuBar>();
 
@@ -24,9 +26,10 @@ export default function Command() {
   async function act(fn: () => unknown) {
     try {
       await fn();
-      setState(getState());
+      setTick((t) => t + 1);
     } catch (e) {
       await showFailureToast(e, { title: "Rain Sounds" });
+      setTick((t) => t + 1);
     }
   }
 

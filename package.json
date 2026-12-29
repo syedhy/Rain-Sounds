@@ -81,7 +81,7 @@
       "description": "Menu bar controls while a sound is playing",
       "mode": "menu-bar",
       "icon": "menubar-icon.png",
-      "interval": "30s"
+      "interval": "10s"
     }
   ],
   "dependencies": {
