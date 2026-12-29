@@ -24,8 +24,8 @@ const decreaseVolumeShortcut: Keyboard.Shortcut = {
 };
 
 const increaseVolumeShortcut: Keyboard.Shortcut = {
-  macOS: { modifiers: ["cmd"], key: "=" },
-  Windows: { modifiers: ["ctrl"], key: "=" },
+  macOS: { modifiers: ["cmd"], key: "+" },
+  Windows: { modifiers: ["ctrl"], key: "+" },
 };
 
 const setVolumeShortcut: Keyboard.Shortcut = {
@@ -64,11 +64,14 @@ function soundDescription(sound: Sound, category: Category, cached: boolean, eff
   }
   if (sound.id === FIRE_SOUND_ID) {
     return effectsOn
-      ? "Built-in fireplace loop with warm crackles and pops."
+      ? "Built-in fireplace loop with warm crackles and gentle pops."
       : "Steady built-in fireplace loop.";
   }
+  if (sound.description) {
+    return sound.description;
+  }
   if (cached) {
-    return `${category.title} ambience, cached offline.`;
+    return `${category.title} ambience, cached offline for instant playback.`;
   }
   return `${category.title} ambience. Downloads once on first play.`;
 }
@@ -89,12 +92,18 @@ function buildDetailMarkdown(
   lines.push("");
   lines.push(description);
   lines.push("");
+  lines.push("---");
+  lines.push("");
 
   if (isPlaying) {
+    lines.push(`**Now Playing**`);
+    lines.push("");
     lines.push(`\`${volumeBar(state.volume, 12)}\`  **${percent(state.volume)}**`);
     lines.push("");
     lines.push("Press `↵` to stop.");
   } else {
+    lines.push(`\`${volumeBar(state.volume, 12)}\`  **${percent(state.volume)}**`);
+    lines.push("");
     lines.push("Press `↵` to start listening.");
   }
 
@@ -263,12 +272,28 @@ export default function Command() {
             markdown={buildDetailMarkdown(sound, category, state, cached, isFav, effectsOn)}
             metadata={
               <List.Item.Detail.Metadata>
+                <List.Item.Detail.Metadata.Label
+                  title="Sound"
+                  text={sound.label}
+                  icon={isPlaying ? { source: icon.source, tintColor: Color.Green } : icon}
+                />
+                <List.Item.Detail.Metadata.Label
+                  title="Category"
+                  text={category.title}
+                  icon={getCategoryIcon(category.id)}
+                />
+                <List.Item.Detail.Metadata.Label
+                  title="Source"
+                  text={sound.kind === "local" ? "Built-in" : cached ? "Cached Offline" : "Downloads Once"}
+                />
+                <List.Item.Detail.Metadata.Separator />
                 <List.Item.Detail.Metadata.Label title="Volume" text={percent(volume)} />
                 <List.Item.Detail.Metadata.Separator />
+                <List.Item.Detail.Metadata.Label title="Play / Stop" text="↵" />
                 {!isBuiltIn(sound.id) && (
                   <List.Item.Detail.Metadata.Label title={isFav ? "Unpin Favorite" : "Pin Favorite"} text="⌘F" />
                 )}
-                <List.Item.Detail.Metadata.Label title="Volume ±5%" text="⌘= / ⌘-" />
+                <List.Item.Detail.Metadata.Label title="Volume ±5%" text="⌘+ / ⌘-" />
               </List.Item.Detail.Metadata>
             }
           />

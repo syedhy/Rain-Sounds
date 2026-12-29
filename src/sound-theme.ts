@@ -15,6 +15,7 @@ export const categoryIcons: Record<string, Image> = {
   "fire-wind": { source: Icon.Torch, tintColor: Color.Orange },
   outdoors: { source: Icon.Tree, tintColor: Sage },
   noise: { source: Icon.Waveform, tintColor: Slate },
+  drones: { source: Icon.Moonrise, tintColor: Indigo },
   binaural: { source: Icon.Headphones, tintColor: Indigo },
   indoors: { source: Icon.MugSteam, tintColor: WarmBrown },
   spaces: { source: Icon.Building, tintColor: Slate },
@@ -64,9 +65,17 @@ const soundIconMap: Record<string, Image> = {
   "walk-on-gravel": { source: Icon.Footprints, tintColor: Slate },
 
   // Focus Noise
+  "green-noise": { source: Icon.Waveform, tintColor: Sage },
+  "velvet-noise": { source: Icon.Waveform, tintColor: Indigo },
+  "blue-noise": { source: Icon.Waveform, tintColor: Color.Blue },
+  "violet-noise": { source: Icon.Waveform, tintColor: Teal },
   "white-noise": { source: Icon.Waveform, tintColor: Slate },
   "pink-noise": { source: Icon.Waveform, tintColor: Rose },
   "brown-noise": { source: Icon.Waveform, tintColor: WarmBrown },
+
+  // Drones & Atmosphere
+  "deep-space": { source: Icon.Moon, tintColor: Indigo },
+  "warm-drone": { source: Icon.Sun, tintColor: Amber },
 
   // Binaural Beats
   "binaural-delta": { source: Icon.Headphones, tintColor: Indigo },

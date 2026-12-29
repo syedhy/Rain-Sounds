@@ -6,10 +6,10 @@ Gentle, equalized rain, fire, and ambient background sounds for macOS with a cri
 
 | Command | Description |
 | --- | --- |
-| **Select Sound** | Browse, search, filter across 15 focused categories, pin favorites (`⌘F`), and play built-in Rain & Fire plus 89 ambient sounds (detail view or icon grid via `⌘L`). Selecting a new sound automatically stops the previous one. |
+| **Select Sound** | Browse, search, filter across 16 focused categories, pin favorites (`⌘F`), and play built-in Rain, Fire, 6 original offline focus/drone soundscapes, plus 89 remote ambient sounds (detail view or icon grid via `⌘L`). Selecting a new sound automatically stops the previous one. |
 | **Rain Sounds** | Toggle the built-in rain soundscape (optional distant thunder & heavy rain swells) |
 | **Fire Sounds** | Toggle the built-in fireplace soundscape (optional crackles & pops) |
-| **Set Volume** | Adjust volume for the playing sound using presets (`10%–100%`), `⌘=` / `⌘-` (`±5%`), or a custom level (`⌘⇧C`) |
+| **Set Volume** | Adjust volume for the playing sound using presets (`10%–100%`), `⌘+` / `⌘-` (`±5%`), or a custom level (`⌘⇧C`) |
 | **Stop Sounds** | Immediately stop the currently playing sound |
 | **Rain Sounds Status** | Menu bar icon shown while a sound is playing, with volume controls, quick switch (Rain, Fire & favorites), and Stop Sounds |
 

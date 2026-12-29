@@ -10,8 +10,8 @@ const decreaseShortcut: Keyboard.Shortcut = {
 };
 
 const increaseShortcut: Keyboard.Shortcut = {
-  macOS: { modifiers: ["cmd"], key: "=" },
-  Windows: { modifiers: ["ctrl"], key: "=" },
+  macOS: { modifiers: ["cmd"], key: "+" },
+  Windows: { modifiers: ["ctrl"], key: "+" },
 };
 
 const customShortcut: Keyboard.Shortcut = {

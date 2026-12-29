@@ -2,7 +2,7 @@ export type LocalLayeredSound = {
   kind: "local";
   id: string;
   label: string;
-  subtitle?: string;
+  description?: string;
   baseFile: string;
   effects?: string[];
   effectVolumeRatio?: number;
@@ -12,7 +12,7 @@ export type RemoteSound = {
   kind: "remote";
   id: string;
   label: string;
-  subtitle?: string;
+  description?: string;
   path: string;
 };
 
@@ -32,7 +32,7 @@ export const categories: Category[] = [
         kind: "local",
         id: RAIN_SOUND_ID,
         label: "Rain",
-        subtitle: "Layered rain with distant thunder",
+        description: "Built-in rain loop with soft distant thunder and swells.",
         baseFile: "rain_base.wav",
         effects: ["rain_thunder_1.wav", "rain_thunder_2.wav", "rain_heavy.wav"],
         effectVolumeRatio: 0.62,
@@ -41,7 +41,7 @@ export const categories: Category[] = [
         kind: "local",
         id: FIRE_SOUND_ID,
         label: "Fire",
-        subtitle: "Layered fireplace with crackles and pops",
+        description: "Built-in fireplace loop with warm crackles and gentle pops.",
         baseFile: "fire_base.wav",
         effects: ["fire_crackle_1.wav", "fire_crackle_2.wav", "fire_pop.wav"],
         effectVolumeRatio: 0.62,
@@ -52,25 +52,103 @@ export const categories: Category[] = [
     id: "rain",
     title: "Rain & Storms",
     sounds: [
-      { kind: "remote", id: "light-rain", label: "Light Rain", path: "/sounds/rain/light-rain.mp3" },
-      { kind: "remote", id: "heavy-rain", label: "Heavy Rain", path: "/sounds/rain/heavy-rain.mp3" },
-      { kind: "remote", id: "thunder", label: "Thunder", path: "/sounds/rain/thunder.mp3" },
-      { kind: "remote", id: "rain-on-window", label: "Rain on Window", path: "/sounds/rain/rain-on-window.mp3" },
-      { kind: "remote", id: "rain-on-car-roof", label: "Rain on Car Roof", path: "/sounds/rain/rain-on-car-roof.mp3" },
-      { kind: "remote", id: "rain-on-umbrella", label: "Rain on Umbrella", path: "/sounds/rain/rain-on-umbrella.mp3" },
-      { kind: "remote", id: "rain-on-tent", label: "Rain on Tent", path: "/sounds/rain/rain-on-tent.mp3" },
-      { kind: "remote", id: "rain-on-leaves", label: "Rain on Leaves", path: "/sounds/rain/rain-on-leaves.mp3" },
+      {
+        kind: "remote",
+        id: "light-rain",
+        label: "Light Rain",
+        description: "Gentle, steady drizzle for quiet reading and focus.",
+        path: "/sounds/rain/light-rain.mp3",
+      },
+      {
+        kind: "remote",
+        id: "heavy-rain",
+        label: "Heavy Rain",
+        description: "Full downpour that masks background distractions.",
+        path: "/sounds/rain/heavy-rain.mp3",
+      },
+      {
+        kind: "remote",
+        id: "thunder",
+        label: "Thunder",
+        description: "Rolling distant thunder across an open sky.",
+        path: "/sounds/rain/thunder.mp3",
+      },
+      {
+        kind: "remote",
+        id: "rain-on-window",
+        label: "Rain on Window",
+        description: "Soft droplets tapping steadily against glass panes.",
+        path: "/sounds/rain/rain-on-window.mp3",
+      },
+      {
+        kind: "remote",
+        id: "rain-on-car-roof",
+        label: "Rain on Car Roof",
+        description: "Cozy patter of rain sheltered inside a parked car.",
+        path: "/sounds/rain/rain-on-car-roof.mp3",
+      },
+      {
+        kind: "remote",
+        id: "rain-on-umbrella",
+        label: "Rain on Umbrella",
+        description: "Crisp raindrops drumming overhead on fabric.",
+        path: "/sounds/rain/rain-on-umbrella.mp3",
+      },
+      {
+        kind: "remote",
+        id: "rain-on-tent",
+        label: "Rain on Tent",
+        description: "Warm outdoor rain heard from inside a canvas tent.",
+        path: "/sounds/rain/rain-on-tent.mp3",
+      },
+      {
+        kind: "remote",
+        id: "rain-on-leaves",
+        label: "Rain on Leaves",
+        description: "Soft shower filtering down through forest foliage.",
+        path: "/sounds/rain/rain-on-leaves.mp3",
+      },
     ],
   },
   {
     id: "water",
     title: "Water & Coast",
     sounds: [
-      { kind: "remote", id: "river", label: "River", path: "/sounds/nature/river.mp3" },
-      { kind: "remote", id: "waves", label: "Waves", path: "/sounds/nature/waves.mp3" },
-      { kind: "remote", id: "waterfall", label: "Waterfall", path: "/sounds/nature/waterfall.mp3" },
-      { kind: "remote", id: "droplets", label: "Droplets", path: "/sounds/nature/droplets.mp3" },
-      { kind: "remote", id: "underwater", label: "Underwater", path: "/sounds/places/underwater.mp3" },
+      {
+        kind: "remote",
+        id: "river",
+        label: "River",
+        description: "Calm flowing stream moving smoothly over stones.",
+        path: "/sounds/nature/river.mp3",
+      },
+      {
+        kind: "remote",
+        id: "waves",
+        label: "Waves",
+        description: "Rhythmic ocean surf rolling gently along the shore.",
+        path: "/sounds/nature/waves.mp3",
+      },
+      {
+        kind: "remote",
+        id: "waterfall",
+        label: "Waterfall",
+        description: "Continuous rushing cascade for steady sound masking.",
+        path: "/sounds/nature/waterfall.mp3",
+      },
+      {
+        kind: "remote",
+        id: "droplets",
+        label: "Droplets",
+        description: "Sparse, echoing water drops for serene calm.",
+        path: "/sounds/nature/droplets.mp3",
+      },
+      {
+        kind: "remote",
+        id: "underwater",
+        label: "Underwater",
+        description: "Muffled deep-water ambience that softens sharp noise.",
+        path: "/sounds/places/underwater.mp3",
+      },
       { kind: "remote", id: "sailboat", label: "Sailboat", path: "/sounds/transport/sailboat.mp3" },
       { kind: "remote", id: "rowing-boat", label: "Rowing Boat", path: "/sounds/transport/rowing-boat.mp3" },
     ],
@@ -79,10 +157,28 @@ export const categories: Category[] = [
     id: "fire-wind",
     title: "Fire & Wind",
     sounds: [
-      { kind: "remote", id: "campfire", label: "Campfire", path: "/sounds/nature/campfire.mp3" },
-      { kind: "remote", id: "wind", label: "Wind", path: "/sounds/nature/wind.mp3" },
+      {
+        kind: "remote",
+        id: "campfire",
+        label: "Campfire",
+        description: "Crackling outdoor wood fire beneath the evening air.",
+        path: "/sounds/nature/campfire.mp3",
+      },
+      {
+        kind: "remote",
+        id: "wind",
+        label: "Wind",
+        description: "Open breeze drifting steadily across wide ground.",
+        path: "/sounds/nature/wind.mp3",
+      },
       { kind: "remote", id: "howling-wind", label: "Howling Wind", path: "/sounds/nature/howling-wind.mp3" },
-      { kind: "remote", id: "wind-in-trees", label: "Wind in Trees", path: "/sounds/nature/wind-in-trees.mp3" },
+      {
+        kind: "remote",
+        id: "wind-in-trees",
+        label: "Wind in Trees",
+        description: "Soft air rustling through tall woodland branches.",
+        path: "/sounds/nature/wind-in-trees.mp3",
+      },
     ],
   },
   {
@@ -100,28 +196,136 @@ export const categories: Category[] = [
     id: "noise",
     title: "Focus Noise",
     sounds: [
-      { kind: "remote", id: "white-noise", label: "White Noise", path: "/sounds/noise/white-noise.wav" },
-      { kind: "remote", id: "pink-noise", label: "Pink Noise", path: "/sounds/noise/pink-noise.wav" },
-      { kind: "remote", id: "brown-noise", label: "Brown Noise", path: "/sounds/noise/brown-noise.wav" },
+      {
+        kind: "local",
+        id: "green-noise",
+        label: "Green Noise",
+        description: "Balanced mid-band focus noise modeled on nature tones.",
+        baseFile: "green_noise.mp3",
+      },
+      {
+        kind: "local",
+        id: "velvet-noise",
+        label: "Velvet Noise",
+        description: "Extra-warm low-pass rumble, softer than brown noise.",
+        baseFile: "velvet_noise.mp3",
+      },
+      {
+        kind: "local",
+        id: "blue-noise",
+        label: "Blue Noise",
+        description: "Airy upper-mid shimmer for crisp background masking.",
+        baseFile: "blue_noise.mp3",
+      },
+      {
+        kind: "local",
+        id: "violet-noise",
+        label: "Violet Noise",
+        description: "Softened high-frequency hiss tailored for bright masking.",
+        baseFile: "violet_noise.mp3",
+      },
+      {
+        kind: "remote",
+        id: "white-noise",
+        label: "White Noise",
+        description: "Even full-spectrum noise to block sudden sounds.",
+        path: "/sounds/noise/white-noise.wav",
+      },
+      {
+        kind: "remote",
+        id: "pink-noise",
+        label: "Pink Noise",
+        description: "Warmer, deeper spectrum ideal for sleep and concentration.",
+        path: "/sounds/noise/pink-noise.wav",
+      },
+      {
+        kind: "remote",
+        id: "brown-noise",
+        label: "Brown Noise",
+        description: "Rich low-frequency hum reminiscent of distant surf.",
+        path: "/sounds/noise/brown-noise.wav",
+      },
+    ],
+  },
+  {
+    id: "drones",
+    title: "Drones & Atmosphere",
+    sounds: [
+      {
+        kind: "local",
+        id: "deep-space",
+        label: "Deep Space",
+        description: "Slow, drifting sub-bass harmonic drone for deep immersion.",
+        baseFile: "deep_space.mp3",
+      },
+      {
+        kind: "local",
+        id: "warm-drone",
+        label: "Warm Drone (432 Hz)",
+        description: "Soft detuned harmonic pad tuned for calm and meditation.",
+        baseFile: "warm_drone.mp3",
+      },
     ],
   },
   {
     id: "binaural",
     title: "Binaural Beats",
     sounds: [
-      { kind: "remote", id: "binaural-delta", label: "Delta", path: "/sounds/binaural/binaural-delta.wav" },
-      { kind: "remote", id: "binaural-theta", label: "Theta", path: "/sounds/binaural/binaural-theta.wav" },
-      { kind: "remote", id: "binaural-alpha", label: "Alpha", path: "/sounds/binaural/binaural-alpha.wav" },
-      { kind: "remote", id: "binaural-beta", label: "Beta", path: "/sounds/binaural/binaural-beta.wav" },
-      { kind: "remote", id: "binaural-gamma", label: "Gamma", path: "/sounds/binaural/binaural-gamma.wav" },
+      {
+        kind: "remote",
+        id: "binaural-delta",
+        label: "Delta",
+        description: "Deep restorative frequency best experienced with headphones.",
+        path: "/sounds/binaural/binaural-delta.wav",
+      },
+      {
+        kind: "remote",
+        id: "binaural-theta",
+        label: "Theta",
+        description: "Calm meditative wave for relaxation and creative drift.",
+        path: "/sounds/binaural/binaural-theta.wav",
+      },
+      {
+        kind: "remote",
+        id: "binaural-alpha",
+        label: "Alpha",
+        description: "Light relaxed-focus tone for studying and reading.",
+        path: "/sounds/binaural/binaural-alpha.wav",
+      },
+      {
+        kind: "remote",
+        id: "binaural-beta",
+        label: "Beta",
+        description: "Alert steady frequency suited for active problem solving.",
+        path: "/sounds/binaural/binaural-beta.wav",
+      },
+      {
+        kind: "remote",
+        id: "binaural-gamma",
+        label: "Gamma",
+        description: "High-clarity pulse for peak concentration sessions.",
+        path: "/sounds/binaural/binaural-gamma.wav",
+      },
     ],
   },
   {
     id: "indoors",
     title: "Cafes & Indoors",
     sounds: [
-      { kind: "remote", id: "cafe", label: "Cafe", path: "/sounds/places/cafe.mp3" },
-      { kind: "remote", id: "library", label: "Library", path: "/sounds/places/library.mp3" },
+      {
+        kind: "remote",
+        id: "cafe",
+        label: "Cafe",
+        description: "Soft coffeehouse murmur and clinking cups in the distance.",
+        path: "/sounds/places/cafe.mp3",
+      },
+      {
+        kind: "remote",
+        id: "library",
+        label: "Library",
+        description: "Quiet room tone with subtle page turns and calm air.",
+        path: "/sounds/places/library.mp3",
+      },
       { kind: "remote", id: "office", label: "Office", path: "/sounds/places/office.mp3" },
       { kind: "remote", id: "restaurant", label: "Restaurant", path: "/sounds/places/restaurant.mp3" },
       { kind: "remote", id: "crowded-bar", label: "Crowded Bar", path: "/sounds/places/crowded-bar.mp3" },
