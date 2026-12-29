@@ -2,7 +2,7 @@
   "$schema": "https://www.raycast.com/schemas/extension.json",
   "name": "ambiance",
   "title": "Rain Sounds",
-  "description": "Equalized rain, fire, and ambient background sounds with a mixer and menu bar controls",
+  "description": "Gentle, equalized rain, fire, and ambient background sounds with menu bar controls",
   "icon": "menu-icon.png",
   "author": "Hyder",
   "platforms": [
@@ -13,20 +13,11 @@
     {
       "name": "showMenuBarIcon",
       "title": "Menu Bar Icon",
-      "description": "Show a status icon in the menu bar while sounds are playing",
+      "description": "Show a status icon in the menu bar while a sound is playing",
       "type": "checkbox",
       "required": false,
       "default": true,
       "label": "Enable Menu Bar Status"
-    },
-    {
-      "name": "showMenuBarCount",
-      "title": "Show Sound Count in Menu Bar",
-      "description": "Display the number of active sounds next to the menu bar icon",
-      "type": "checkbox",
-      "required": false,
-      "default": true,
-      "label": "Show active sound count"
     },
     {
       "name": "enableAccentLayers",
@@ -40,7 +31,7 @@
     {
       "name": "defaultVolume",
       "title": "Default Volume",
-      "description": "Initial volume for newly started sounds",
+      "description": "Starting volume before you adjust it",
       "type": "dropdown",
       "required": false,
       "default": "75",
@@ -57,7 +48,7 @@
     {
       "name": "select-sound",
       "title": "Select Sound",
-      "description": "Browse, pin favorites, play, mix, and adjust volumes for rain, fire, and 85+ ambient sounds",
+      "description": "Browse, pin favorites, and play rain, fire, or 85+ ambient sounds",
       "mode": "view"
     },
     {
@@ -75,31 +66,31 @@
     {
       "name": "set-volume",
       "title": "Set Volume",
-      "description": "Adjust master volume or individual playing sound volumes",
+      "description": "Adjust the playback volume (5–100%)",
       "mode": "view"
     },
     {
       "name": "volume-up",
       "title": "Volume Up",
-      "description": "Increase master volume by 10%",
+      "description": "Increase volume by 10%",
       "mode": "no-view"
     },
     {
       "name": "volume-down",
       "title": "Volume Down",
-      "description": "Decrease master volume by 10%",
+      "description": "Decrease volume by 10%",
       "mode": "no-view"
     },
     {
       "name": "stop-sounds",
       "title": "Stop Sounds",
-      "description": "Immediately stop all active background sounds",
+      "description": "Immediately stop the currently playing sound",
       "mode": "no-view"
     },
     {
       "name": "menu-bar",
       "title": "Rain Sounds Status",
-      "description": "Menu bar controls while sounds are playing",
+      "description": "Menu bar controls while a sound is playing",
       "mode": "menu-bar",
       "icon": "menubar-icon.png",
       "interval": "30s"

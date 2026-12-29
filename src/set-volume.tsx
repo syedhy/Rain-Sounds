@@ -1,17 +1,6 @@
-import {
-  Action,
-  ActionPanel,
-  Color,
-  Form,
-  Icon,
-  Keyboard,
-  List,
-  showToast,
-  Toast,
-  useNavigation,
-} from "@raycast/api";
+import { Action, ActionPanel, Color, Form, Icon, Keyboard, List, showToast, Toast, useNavigation } from "@raycast/api";
 import { showFailureToast, usePromise } from "@raycast/utils";
-import { getMix, percent, setMaster, setVolume, stepVolume, stop, VOLUMES } from "./audio-logic";
+import { getState, percent, setVolume, stepVolume, VOLUMES } from "./audio-logic";
 import { getSoundEmoji, volumeBar } from "./sound-emojis";
 import { findSound } from "./sounds";
 
@@ -26,11 +15,9 @@ const increaseShortcut: Keyboard.Shortcut = {
 };
 
 function CustomVolumeForm({
-  title,
   initialValue,
   onSave,
 }: {
-  title: string;
   initialValue: number;
   onSave: (volume: number) => Promise<void>;
 }) {
@@ -47,7 +34,7 @@ function CustomVolumeForm({
     }
     try {
       await onSave(level / 100);
-      await showToast({ style: Toast.Style.Success, title: `${title} set to ${level}%` });
+      await showToast({ style: Toast.Style.Success, title: `Volume set to ${level}%` });
       pop();
     } catch (e) {
       await showFailureToast(e, { title: "Rain Sounds" });
@@ -56,7 +43,7 @@ function CustomVolumeForm({
 
   return (
     <Form
-      navigationTitle={title}
+      navigationTitle="Set Volume"
       actions={
         <ActionPanel>
           <Action.SubmitForm title="Apply Volume" onSubmit={handleSubmit} />
@@ -75,11 +62,11 @@ function CustomVolumeForm({
 }
 
 export default function Command() {
-  const { data: mix, isLoading, revalidate } = usePromise(async () => getMix());
+  const { data: state, isLoading, revalidate } = usePromise(async () => getState());
   const { push } = useNavigation();
 
-  const master = mix?.master ?? 1;
-  const entries = mix ? Object.entries(mix.sounds).filter(([, entry]) => !!entry.pid) : [];
+  const volume = state?.volume ?? 0.75;
+  const playingSound = state?.playingId && state.pid ? findSound(state.playingId) : undefined;
 
   async function apply(label: string, fn: () => Promise<void>) {
     const toast = await showToast({ style: Toast.Style.Animated, title: label });
@@ -95,14 +82,18 @@ export default function Command() {
     }
   }
 
+  const navigationTitle = playingSound
+    ? `Volume — ${getSoundEmoji(playingSound.id)} ${playingSound.label} (${percent(volume)})`
+    : `Volume — ${percent(volume)}`;
+
   return (
-    <List isLoading={isLoading} navigationTitle={`Volume — Master ${percent(master)}`} searchBarPlaceholder="Adjust volume…">
-      <List.Section title="Master Volume" subtitle={volumeBar(master)}>
+    <List isLoading={isLoading} navigationTitle={navigationTitle} searchBarPlaceholder="Choose a volume level…">
+      <List.Section title="Current Volume" subtitle={volumeBar(volume)}>
         <List.Item
-          title="Master Volume"
-          subtitle="Scales all active sounds"
-          icon="🎚️"
-          accessories={[{ tag: { value: percent(master), color: Color.Blue } }]}
+          title={playingSound ? `${playingSound.label} Volume` : "Volume"}
+          subtitle={volumeBar(volume)}
+          icon={playingSound ? getSoundEmoji(playingSound.id) : "🎚️"}
+          accessories={[{ tag: { value: percent(volume), color: Color.Blue } }]}
           actions={
             <ActionPanel>
               <Action
@@ -110,8 +101,8 @@ export default function Command() {
                 icon={Icon.SpeakerUp}
                 shortcut={increaseShortcut}
                 onAction={() => {
-                  const next = stepVolume(master, 1);
-                  if (next !== master) apply(`Master ${percent(next)}`, () => setMaster(next));
+                  const next = stepVolume(volume, 1);
+                  if (next !== volume) apply(`Volume ${percent(next)}`, () => setVolume(next));
                 }}
               />
               <Action
@@ -119,8 +110,8 @@ export default function Command() {
                 icon={Icon.SpeakerDown}
                 shortcut={decreaseShortcut}
                 onAction={() => {
-                  const next = stepVolume(master, -1);
-                  if (next !== master) apply(`Master ${percent(next)}`, () => setMaster(next));
+                  const next = stepVolume(volume, -1);
+                  if (next !== volume) apply(`Volume ${percent(next)}`, () => setVolume(next));
                 }}
               />
               <Action
@@ -129,127 +120,55 @@ export default function Command() {
                 onAction={() =>
                   push(
                     <CustomVolumeForm
-                      title="Master Volume"
-                      initialValue={master}
+                      initialValue={volume}
                       onSave={async (v) => {
-                        await setMaster(v);
+                        await setVolume(v);
                         revalidate();
                       }}
                     />,
                   )
                 }
               />
-              <ActionPanel.Section title="Quick Levels">
-                {VOLUMES.map((v) => (
-                  <Action
-                    key={v}
-                    title={`Set to ${percent(v)}`}
-                    icon={v === master ? Icon.Checkmark : undefined}
-                    onAction={() => apply(`Master ${percent(v)}`, () => setMaster(v))}
-                  />
-                ))}
-              </ActionPanel.Section>
             </ActionPanel>
           }
         />
+      </List.Section>
+
+      <List.Section title="Quick Levels">
         {VOLUMES.map((v) => (
           <List.Item
             key={v}
             title={percent(v)}
             subtitle={volumeBar(v)}
-            icon={v === master ? { source: Icon.Checkmark, tintColor: Color.Green } : Icon.SpeakerOn}
-            accessories={v === master ? [{ tag: { value: "Active", color: Color.Green } }] : undefined}
+            icon={v === volume ? { source: Icon.Checkmark, tintColor: Color.Green } : Icon.SpeakerOn}
+            accessories={v === volume ? [{ tag: { value: "Active", color: Color.Green } }] : undefined}
             actions={
               <ActionPanel>
                 <Action
-                  title={`Set Master Volume to ${percent(v)}`}
+                  title={`Set Volume to ${percent(v)}`}
                   icon={Icon.SpeakerOn}
-                  onAction={() => apply(`Master ${percent(v)}`, () => setMaster(v))}
+                  onAction={() => apply(`Volume ${percent(v)}`, () => setVolume(v))}
+                />
+                <Action
+                  title="Set Custom Volume…"
+                  icon={Icon.Pencil}
+                  onAction={() =>
+                    push(
+                      <CustomVolumeForm
+                        initialValue={volume}
+                        onSave={async (level) => {
+                          await setVolume(level);
+                          revalidate();
+                        }}
+                      />,
+                    )
+                  }
                 />
               </ActionPanel>
             }
           />
         ))}
       </List.Section>
-
-      {entries.length > 0 && (
-        <List.Section title="Playing Sounds">
-          {entries.map(([id, entry]) => {
-            const sound = findSound(id);
-            const label = sound?.label ?? id;
-            return (
-              <List.Item
-                key={id}
-                title={label}
-                subtitle={volumeBar(entry.volume)}
-                icon={getSoundEmoji(id)}
-                accessories={[
-                  {
-                    tag: {
-                      value: `● ${percent(entry.volume)}`,
-                      color: Color.Green,
-                    },
-                  },
-                ]}
-                actions={
-                  <ActionPanel>
-                    <Action
-                      title="Decrease (-5%)"
-                      icon={Icon.SpeakerDown}
-                      shortcut={decreaseShortcut}
-                      onAction={() => {
-                        const next = stepVolume(entry.volume, -1);
-                        if (next !== entry.volume) apply(`${label} ${percent(next)}`, () => setVolume(id, next));
-                      }}
-                    />
-                    <Action
-                      title="Increase (+5%)"
-                      icon={Icon.SpeakerUp}
-                      shortcut={increaseShortcut}
-                      onAction={() => {
-                        const next = stepVolume(entry.volume, 1);
-                        if (next !== entry.volume) apply(`${label} ${percent(next)}`, () => setVolume(id, next));
-                      }}
-                    />
-                    <Action
-                      title="Set Custom Volume…"
-                      icon={Icon.Pencil}
-                      onAction={() =>
-                        push(
-                          <CustomVolumeForm
-                            title={label}
-                            initialValue={entry.volume}
-                            onSave={async (v) => {
-                              await setVolume(id, v);
-                              revalidate();
-                            }}
-                          />,
-                        )
-                      }
-                    />
-                    <ActionPanel.Submenu title="Set Level" icon={Icon.SpeakerOn}>
-                      {VOLUMES.map((v) => (
-                        <Action
-                          key={v}
-                          title={percent(v)}
-                          icon={v === entry.volume ? Icon.Checkmark : undefined}
-                          onAction={() => apply(`${label} ${percent(v)}`, () => setVolume(id, v))}
-                        />
-                      ))}
-                    </ActionPanel.Submenu>
-                    <Action
-                      title="Stop Sound"
-                      icon={Icon.Stop}
-                      style={Action.Style.Destructive}
-                      onAction={() => apply(`Stopped ${label}`, async () => stop(id))}
-                    />
-                  </ActionPanel>
-                }
-              />
-            );
-          })}
-        </List.Section>
-      )}
     </List>
   );
 }

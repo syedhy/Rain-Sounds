@@ -3,20 +3,15 @@ import { showFailureToast, useCachedState, usePromise } from "@raycast/utils";
 import { useRef, useState } from "react";
 import {
   accentLayersEnabled,
-  defaultVolume,
-  getMix,
+  getState,
   isCached,
-  loadMix,
-  Mix,
   percent,
   play,
-  playingCount,
+  PlayerState,
   refreshMenuBar,
-  setMaster,
   setVolume,
   stepVolume,
-  stop,
-  stopAll,
+  stopSound,
   VOLUMES,
 } from "./audio-logic";
 import { getFavorites, toggleFavorite } from "./favorites";
@@ -36,11 +31,6 @@ const increaseVolumeShortcut: Keyboard.Shortcut = {
 const setVolumeShortcut: Keyboard.Shortcut = {
   macOS: { modifiers: ["cmd", "shift"], key: "v" },
   Windows: { modifiers: ["ctrl", "shift"], key: "v" },
-};
-
-const masterVolumeShortcut: Keyboard.Shortcut = {
-  macOS: { modifiers: ["cmd"], key: "m" },
-  Windows: { modifiers: ["ctrl"], key: "m" },
 };
 
 const favoriteShortcut: Keyboard.Shortcut = {
@@ -69,16 +59,15 @@ function ToggleLayoutAction({ layout, onToggleLayout }: { layout: "detail" | "gr
 function buildDetailMarkdown(
   sound: Sound,
   category: Category,
-  mix: Mix | undefined,
+  state: PlayerState | undefined,
   cached: boolean,
   isFavorited: boolean,
   effectsOn: boolean,
 ): string {
   const emoji = getSoundEmoji(sound.id);
-  const entry = mix?.sounds[sound.id];
-  const isPlaying = !!entry?.pid;
-  const master = mix?.master ?? 1;
-  const activeEntries = mix ? Object.entries(mix.sounds).filter(([, item]) => !!item.pid) : [];
+  const volume = state?.volume ?? 0.75;
+  const isPlaying = state?.playingId === sound.id && !!state.pid;
+  const currentSound = state?.playingId ? findSound(state.playingId) : undefined;
 
   const lines: string[] = [];
   lines.push(`# ${emoji}  ${sound.label}${isFavorited && !isBuiltIn(sound.id) ? "  ⭐" : ""}`);
@@ -105,31 +94,26 @@ function buildDetailMarkdown(
     lines.push("");
   }
 
-  if (isPlaying && entry) {
-    lines.push("### 🟢 Playing");
-    lines.push(`\`${volumeBar(entry.volume)}\` **${percent(entry.volume)}**`);
+  if (isPlaying) {
+    lines.push("### 🟢 Now Playing");
+    lines.push(`\`${volumeBar(volume)}\` **${percent(volume)}**`);
     lines.push("");
   } else {
     lines.push(`### ${category.title}`);
-    lines.push("Press `↵` to layer with your mix, or `⌘O` to play solo.");
+    lines.push("Press `↵` to play this sound.");
     lines.push("");
-  }
-
-  if (activeEntries.length > 0) {
     lines.push("---");
-    lines.push(`**Playing Now** · Master \`${volumeBar(master, 8)}\` ${percent(master)}`);
-    lines.push("");
-    for (const [id, item] of activeEntries) {
-      const s = findSound(id);
-      lines.push(`- 🟢 ${getSoundEmoji(id)} **${s?.label ?? id}** — ${percent(item.volume)}`);
+    if (currentSound) {
+      lines.push(`**Playing:** ${getSoundEmoji(currentSound.id)} ${currentSound.label}`);
     }
+    lines.push(`**Volume:** \`${volumeBar(volume, 8)}\` ${percent(volume)}`);
   }
 
   return lines.join("\n");
 }
 
 export default function Command() {
-  const { data: mix, isLoading, revalidate } = usePromise(async () => getMix());
+  const { data: state, isLoading, revalidate } = usePromise(async () => getState());
   const [favorites, setFavorites] = useState<string[]>(() => getFavorites());
   const [busy, setBusy] = useState<string>();
   const pendingActions = useRef(0);
@@ -167,9 +151,9 @@ export default function Command() {
     });
   }
 
-  const sounds = mix?.sounds ?? {};
-  const master = mix?.master ?? 1;
-  const playing = mix ? playingCount(mix) : 0;
+  const volume = state?.volume ?? 0.75;
+  const playingId = state?.pid ? state.playingId : undefined;
+  const playingSound = playingId ? findSound(playingId) : undefined;
   const favoriteSet = new Set(favorites);
 
   const featuredCategory = categories.find((c) => c.id === "featured")!;
@@ -177,43 +161,59 @@ export default function Command() {
   const topSectionSounds: Sound[] = [...featuredCategory.sounds, ...pinnedSounds];
   const otherCategories = categories.filter((c) => c.id !== "featured");
 
-  let navigationTitle = "Rain Sounds";
-  if (playing) navigationTitle += ` · ${playing} Playing`;
-  if (playing && master < 1) navigationTitle += ` · Master ${percent(master)}`;
+  const navigationTitle = playingSound
+    ? `Rain Sounds · ${getSoundEmoji(playingSound.id)} ${playingSound.label} · ${percent(volume)}`
+    : `Rain Sounds · Volume ${percent(volume)}`;
 
-  const stopAllAction = (
+  const stopAction = (
     <Action
       title="Stop Sounds"
       icon={Icon.StopFilled}
       style={Action.Style.Destructive}
       shortcut={Keyboard.Shortcut.Common.RemoveAll}
-      onAction={() => run("*", "Stopping sounds", stopAll, true)}
+      onAction={() => run("*", "Stopping sound", stopSound, true)}
     />
   );
 
-  const mixActions = playing > 0 && (
-    <ActionPanel.Section title="Current Mix">
-      <ActionPanel.Submenu
-        title={`Master Volume (${percent(master)})`}
-        icon={Icon.SpeakerHigh}
-        shortcut={masterVolumeShortcut}
-      >
+  const volumeSection = (
+    <ActionPanel.Section title={`Volume (${percent(volume)})`}>
+      <Action
+        title="Decrease Volume (-5%)"
+        icon={Icon.SpeakerDown}
+        shortcut={decreaseVolumeShortcut}
+        onAction={() => {
+          const next = stepVolume(volume, -1);
+          if (next !== volume) {
+            run("*", `Volume ${percent(next)}`, () => setVolume(next), true);
+          }
+        }}
+      />
+      <Action
+        title="Increase Volume (+5%)"
+        icon={Icon.SpeakerUp}
+        shortcut={increaseVolumeShortcut}
+        onAction={() => {
+          const next = stepVolume(volume, 1);
+          if (next !== volume) {
+            run("*", `Volume ${percent(next)}`, () => setVolume(next), true);
+          }
+        }}
+      />
+      <ActionPanel.Submenu title="Set Volume" icon={Icon.SpeakerOn} shortcut={setVolumeShortcut}>
         {VOLUMES.map((v) => (
           <Action
             key={v}
             title={percent(v)}
-            icon={v === master ? Icon.Checkmark : undefined}
-            onAction={() => run("*", `Master ${percent(v)}`, () => setMaster(v))}
+            icon={v === volume ? Icon.Checkmark : undefined}
+            onAction={() => run("*", `Volume ${percent(v)}`, () => setVolume(v), true)}
           />
         ))}
       </ActionPanel.Submenu>
-      {stopAllAction}
     </ActionPanel.Section>
   );
 
   function renderSoundItem(sound: Sound, category: Category) {
-    const entry = sounds[sound.id];
-    const isPlaying = !!entry?.pid;
+    const isPlaying = playingId === sound.id;
     const isFav = favoriteSet.has(sound.id);
     const emoji = getSoundEmoji(sound.id);
     const cached = isCached(sound);
@@ -224,25 +224,15 @@ export default function Command() {
           <Action
             title="Stop"
             icon={Icon.Stop}
-            onAction={() => run(sound.id, `Stopping ${sound.label}`, () => stop(sound.id), true)}
+            onAction={() => run(sound.id, `Stopping ${sound.label}`, stopSound, true)}
           />
         ) : (
           <Action
             title="Play"
             icon={Icon.Play}
-            onAction={() => run(sound.id, `Starting ${sound.label}`, () => play(sound.id))}
+            onAction={() => run(sound.id, `Playing ${sound.label}`, () => play(sound.id), true)}
           />
         )}
-        <Action
-          title="Play Solo"
-          icon={Icon.Music}
-          shortcut={Keyboard.Shortcut.Common.Open}
-          onAction={() =>
-            run(sound.id, `Playing ${sound.label}`, () =>
-              loadMix([{ soundId: sound.id, volume: entry?.volume ?? defaultVolume() }]),
-            )
-          }
-        />
         {!isBuiltIn(sound.id) && (
           <Action
             title={isFav ? "Unpin from Top" : "Pin to Favorites"}
@@ -251,44 +241,8 @@ export default function Command() {
             onAction={() => handleToggleFavorite(sound)}
           />
         )}
-        {isPlaying && entry && (
-          <ActionPanel.Section title="Volume">
-            <Action
-              title="Decrease Volume (-5%)"
-              icon={Icon.SpeakerDown}
-              shortcut={decreaseVolumeShortcut}
-              onAction={() => {
-                const next = stepVolume(entry.volume, -1);
-                if (next !== entry.volume) {
-                  run(sound.id, `${sound.label} ${percent(next)}`, () => setVolume(sound.id, next));
-                }
-              }}
-            />
-            <Action
-              title="Increase Volume (+5%)"
-              icon={Icon.SpeakerUp}
-              shortcut={increaseVolumeShortcut}
-              onAction={() => {
-                const next = stepVolume(entry.volume, 1);
-                if (next !== entry.volume) {
-                  run(sound.id, `${sound.label} ${percent(next)}`, () => setVolume(sound.id, next));
-                }
-              }}
-            />
-            <ActionPanel.Submenu title="Set Volume" icon={Icon.SpeakerOn} shortcut={setVolumeShortcut}>
-              {VOLUMES.map((v) => (
-                <Action
-                  key={v}
-                  title={percent(v)}
-                  icon={v === entry.volume ? Icon.Checkmark : undefined}
-                  onAction={() => run(sound.id, `${sound.label} ${percent(v)}`, () => setVolume(sound.id, v))}
-                />
-              ))}
-            </ActionPanel.Submenu>
-          </ActionPanel.Section>
-        )}
-        {mixActions}
-        {!playing && busy && stopAllAction}
+        {volumeSection}
+        {(playingSound || busy) && stopAction}
         <ActionPanel.Section title="View">
           <ToggleLayoutAction layout={layout} onToggleLayout={toggleLayout} />
         </ActionPanel.Section>
@@ -308,7 +262,7 @@ export default function Command() {
           key={sound.id}
           id={sound.id}
           title={`${sound.label}${isFav ? " ⭐" : ""}`}
-          subtitle={isPlaying && entry ? `● ${percent(entry.volume)}` : sound.kind === "local" ? "Built-in" : undefined}
+          subtitle={isPlaying ? `● ${percent(volume)}` : sound.kind === "local" ? "Built-in" : undefined}
           content={emojiCardDataUri(sound.id, category.id, isPlaying)}
           accessory={
             sound.kind === "remote" && !cached
@@ -333,20 +287,11 @@ export default function Command() {
         accessories={[
           ...(isFav ? [{ icon: { source: Icon.Star, tintColor: Color.Yellow }, tooltip: "Pinned favorite" }] : []),
           ...(sound.kind === "remote" && !cached ? [{ icon: Icon.Download, tooltip: "Downloads on first play" }] : []),
-          ...(isPlaying && entry
-            ? [
-                {
-                  tag: {
-                    value: `● ${percent(entry.volume)}`,
-                    color: Color.Green,
-                  },
-                },
-              ]
-            : []),
+          ...(isPlaying ? [{ tag: { value: `● ${percent(volume)}`, color: Color.Green } }] : []),
         ]}
         detail={
           <List.Item.Detail
-            markdown={buildDetailMarkdown(sound, category, mix, cached, isFav, effectsOn)}
+            markdown={buildDetailMarkdown(sound, category, state, cached, isFav, effectsOn)}
             metadata={
               <List.Item.Detail.Metadata>
                 <List.Item.Detail.Metadata.Label
@@ -368,9 +313,7 @@ export default function Command() {
                   )}
                   {isFav && <List.Item.Detail.Metadata.TagList.Item text="Favorite" color={Color.Yellow} />}
                 </List.Item.Detail.Metadata.TagList>
-                {isPlaying && entry && (
-                  <List.Item.Detail.Metadata.Label title="Volume" text={percent(entry.volume)} />
-                )}
+                <List.Item.Detail.Metadata.Label title="Volume" text={percent(volume)} />
                 {sound.kind === "local" && (
                   <List.Item.Detail.Metadata.Label
                     title="Effects"
@@ -378,8 +321,8 @@ export default function Command() {
                   />
                 )}
                 <List.Item.Detail.Metadata.Separator />
-                <List.Item.Detail.Metadata.Label title="Shortcuts" text="↵ Play · ⌘O Solo · ⌘F Pin" />
-                <List.Item.Detail.Metadata.Label title="Controls" text="⌘- / ⌘= Vol · ⌘L Grid · ⌃⇧X Stop" />
+                <List.Item.Detail.Metadata.Label title="Shortcuts" text="↵ Play / Stop · ⌘F Pin · ⌘- / ⌘= Vol" />
+                <List.Item.Detail.Metadata.Label title="Controls" text="⌘⇧V Level · ⌘L Grid · ⌃⇧X Stop" />
               </List.Item.Detail.Metadata>
             }
           />
@@ -391,12 +334,11 @@ export default function Command() {
 
   const layoutActions = (
     <ActionPanel>
-      {busy && stopAllAction}
+      {(playingSound || busy) && stopAction}
       <ToggleLayoutAction layout={layout} onToggleLayout={toggleLayout} />
     </ActionPanel>
   );
 
-  // Build sections cleanly without duplicate item IDs.
   const sections: { key: string; title: string; items: { sound: Sound; category: Category }[] }[] = [];
   if (filter === "all") {
     sections.push({
@@ -417,30 +359,14 @@ export default function Command() {
       });
     }
   } else if (filter === "favorites") {
-    const list = topSectionSounds;
     sections.push({
       key: "favorites",
       title: "⭐ Favorites & Built-in",
-      items: list.map((s) => ({
+      items: topSectionSounds.map((s) => ({
         sound: s,
         category: findCategoryForSound(s.id) ?? featuredCategory,
       })),
     });
-  } else if (filter === "in-mix") {
-    const activeList = Object.entries(sounds)
-      .filter(([, entry]) => !!entry.pid)
-      .map(([id]) => findSound(id))
-      .filter((s): s is Sound => !!s);
-    if (activeList.length > 0) {
-      sections.push({
-        key: "playing-now",
-        title: "🟢 Playing Now",
-        items: activeList.map((s) => ({
-          sound: s,
-          category: findCategoryForSound(s.id) ?? featuredCategory,
-        })),
-      });
-    }
   } else {
     const cat = categories.find((c) => c.id === filter);
     if (cat) {
@@ -471,7 +397,6 @@ export default function Command() {
           <Grid.Dropdown tooltip="Filter Category" value={filter} onChange={setFilter}>
             <Grid.Dropdown.Item title="🎧  All Sounds" value="all" />
             <Grid.Dropdown.Item title="⭐  Favorites" value="favorites" />
-            <Grid.Dropdown.Item title="🟢  Playing Now" value="in-mix" />
             <Grid.Dropdown.Section title="Categories">
               {categories.map((c) => (
                 <Grid.Dropdown.Item key={c.id} title={`${getCategoryEmoji(c.id)}  ${c.title}`} value={c.id} />
@@ -480,14 +405,6 @@ export default function Command() {
           </Grid.Dropdown>
         }
       >
-        {filter === "in-mix" && playing === 0 && (
-          <Grid.EmptyView
-            icon="🔇"
-            title="Nothing playing yet"
-            description="Choose a sound from All Sounds to start listening."
-            actions={layoutActions}
-          />
-        )}
         {sections.map((section) => (
           <Grid.Section key={section.key} title={section.title}>
             {section.items.map(({ sound, category }) => renderSoundItem(sound, category))}
@@ -513,7 +430,6 @@ export default function Command() {
         <List.Dropdown tooltip="Filter Category" value={filter} onChange={setFilter}>
           <List.Dropdown.Item title="🎧  All Sounds" value="all" />
           <List.Dropdown.Item title="⭐  Favorites" value="favorites" />
-          <List.Dropdown.Item title="🟢  Playing Now" value="in-mix" />
           <List.Dropdown.Section title="Categories">
             {categories.map((c) => (
               <List.Dropdown.Item key={c.id} title={`${getCategoryEmoji(c.id)}  ${c.title}`} value={c.id} />
@@ -522,14 +438,6 @@ export default function Command() {
         </List.Dropdown>
       }
     >
-      {filter === "in-mix" && playing === 0 && (
-        <List.EmptyView
-          icon="🔇"
-          title="Nothing playing yet"
-          description="Choose a sound from All Sounds to start listening."
-          actions={layoutActions}
-        />
-      )}
       {sections.map((section) => (
         <List.Section key={section.key} title={section.title}>
           {section.items.map(({ sound, category }) => renderSoundItem(sound, category))}

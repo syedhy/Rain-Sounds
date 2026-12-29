@@ -1,11 +1,11 @@
 import { showHUD } from "@raycast/api";
 import { showFailureToast } from "@raycast/utils";
-import { stopAll } from "./audio-logic";
+import { stopSound } from "./audio-logic";
 
 export default async function Command() {
   try {
-    const count = stopAll();
-    await showHUD(count ? `Stopped ${count} sound${count === 1 ? "" : "s"}` : "Nothing was playing");
+    const stopped = stopSound();
+    await showHUD(stopped ? "Stopped Sounds" : "Nothing was playing");
   } catch (e) {
     await showFailureToast(e, { title: "Rain Sounds" });
   }

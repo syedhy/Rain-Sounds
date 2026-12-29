@@ -1,35 +1,34 @@
 # Rain Sounds
 
-Equalized rain, fire, and ambient background sounds for macOS with an emoji-first sound browser, favorites pinning, mixer, and menu bar controls.
+Gentle, equalized rain, fire, and ambient background sounds for macOS with an emoji-first sound browser, favorites pinning, single-sound playback, and menu bar controls.
 
 ## Commands
 
 | Command | Description |
 | --- | --- |
-| **Select Sound** | Browse, search, filter, pin favorites (`⌘F`), and mix built-in Rain & Fire plus 89 ambient sounds (detail view or emoji card grid via `⌘L`) |
+| **Select Sound** | Browse, search, filter, pin favorites (`⌘F`), and play built-in Rain & Fire plus 89 ambient sounds (detail view or emoji card grid via `⌘L`). Selecting a new sound automatically stops the previous one. |
 | **Rain Sounds** | Toggle the built-in rain soundscape (optional distant thunder & heavy rain swells) |
 | **Fire Sounds** | Toggle the built-in fireplace soundscape (optional crackles & pops) |
-| **Set Volume** | Adjust master volume or individual playing sound volumes (presets, `⌘-`/`⌘=` 5% steps, or custom value) |
-| **Volume Up** | Increase master volume by 10% (great for global hotkeys) |
-| **Volume Down** | Decrease master volume by 10% (great for global hotkeys) |
-| **Stop Sounds** | Immediately stop all active background sounds and clear the mix |
-| **Rain Sounds Status** | Menu bar icon shown while sounds are playing, with quick volume, Rain/Fire/favorites toggle, and stop controls |
+| **Set Volume** | Adjust playback volume (presets, `⌘-`/`⌘=` 5% steps, or custom value) |
+| **Volume Up** | Increase volume by 10% (great for global hotkeys) |
+| **Volume Down** | Decrease volume by 10% (great for global hotkeys) |
+| **Stop Sounds** | Immediately stop the currently playing sound |
+| **Rain Sounds Status** | Menu bar icon shown while a sound is playing, with volume controls, quick switch (Rain, Fire & favorites), and Stop Sounds |
 
 ## Preferences
 
-- **Menu Bar Icon**: Show/hide the menu bar icon while sounds are playing.
-- **Show Sound Count in Menu Bar**: Show the number of active sounds next to the icon.
+- **Menu Bar Icon**: Show/hide the menu bar icon while a sound is playing.
 - **Layered Effects (Thunder & Crackles)**: Toggle random thunder/heavy rain swells and fire crackles/pops on or off for steady base loops.
-- **Default Volume**: Initial volume for newly started sounds.
+- **Default Volume**: Starting volume before you adjust it (`75%` default).
 
 ## Audio Equalization
 
-All built-in Rain and Fire audio files are loudness-normalized to a comfortable `-26.0 LUFS` target (matching the balanced level of remote tracks), and downloaded sounds are measured automatically on first play via `ffmpeg` (`ebur128`) and scaled to the same target (cached in `loudness.json`):
+All built-in Rain and Fire audio files are loudness-normalized to a gentle **`-31.5 LUFS`** target so even `100%` stays calm and comfortable. Remote tracks measure their raw LUFS once on first play via `ffmpeg` (`ebur128`, cached in `loudness-lufs.json`) and scale automatically to the same `-31.5 LUFS` target:
 
-- `rain_base.wav`: `-25.9 LUFS` (`-7.5 dBFS` peak)
-- `fire_base.wav`: `-25.9 LUFS` (`-6.9 dBFS` peak)
-- Accent layers (`rain_heavy`, `rain_thunder_1`, `rain_thunder_2`, `fire_crackle_1`, `fire_crackle_2`): `-28.0 LUFS`
-- `fire_pop.wav`: `-40.4 LUFS` (`-8.0 dBFS` peak)
+- `rain_base.wav`: `-31.6 LUFS` (`-13.5 dBFS` peak)
+- `fire_base.wav`: `-31.6 LUFS` (`-12.7 dBFS` peak)
+- Accent layers (`rain_heavy`, `rain_thunder_1`, `rain_thunder_2`, `fire_crackle_1`, `fire_crackle_2`): `-34.0 LUFS`
+- `fire_pop.wav`: `-46.1 LUFS` (`-13.7 dBFS` peak)
 
 ## Credits
 

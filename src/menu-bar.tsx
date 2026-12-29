@@ -1,19 +1,7 @@
 import { Color, getPreferenceValues, Icon, Keyboard, launchCommand, LaunchType, MenuBarExtra } from "@raycast/api";
 import { showFailureToast } from "@raycast/utils";
 import { useState } from "react";
-import {
-  adjustMaster,
-  getMix,
-  percent,
-  playingCount,
-  setMaster,
-  setVolume,
-  stepVolume,
-  stop,
-  stopAll,
-  toggleSound,
-  VOLUMES,
-} from "./audio-logic";
+import { adjustVolume, getState, percent, setVolume, stopSound, toggleSound, VOLUMES } from "./audio-logic";
 import { getFavorites } from "./favorites";
 import { getSoundEmoji } from "./sound-emojis";
 import { findSound, FIRE_SOUND_ID, RAIN_SOUND_ID } from "./sounds";
@@ -23,95 +11,66 @@ function open(name: string) {
 }
 
 export default function Command() {
-  const [mix, setMix] = useState(() => getMix());
+  const [state, setState] = useState(() => getState());
   const favorites = getFavorites();
-  const { showMenuBarIcon, showMenuBarCount } = getPreferenceValues<Preferences.MenuBar>();
+  const { showMenuBarIcon } = getPreferenceValues<Preferences.MenuBar>();
 
-  const entries = Object.entries(mix.sounds).filter(([, entry]) => !!entry.pid);
-  const playing = playingCount(mix);
+  const playingSound = state.playingId && state.pid ? findSound(state.playingId) : undefined;
 
   // Hide the menu bar icon completely when disabled or when nothing is playing.
-  if (!showMenuBarIcon || playing === 0) {
+  if (!showMenuBarIcon || !playingSound) {
     return null;
   }
 
   async function act(fn: () => unknown) {
     try {
       await fn();
-      setMix(getMix());
+      setState(getState());
     } catch (e) {
       await showFailureToast(e, { title: "Rain Sounds" });
     }
   }
 
-  const quickToggleIds = [RAIN_SOUND_ID, FIRE_SOUND_ID, ...favorites];
+  const quickSwitchIds = [RAIN_SOUND_ID, FIRE_SOUND_ID, ...favorites];
 
   return (
     <MenuBarExtra
       icon={{ source: "menubar-icon.png", tintColor: Color.PrimaryText }}
-      title={showMenuBarCount ? String(playing) : undefined}
-      tooltip={`Rain Sounds — ${playing} sound${playing === 1 ? "" : "s"} playing`}
+      tooltip={`Rain Sounds — ${playingSound.label} (${percent(state.volume)})`}
     >
-      <MenuBarExtra.Section title="Playing">
-        {entries.map(([id, entry]) => {
-          const label = findSound(id)?.label ?? id;
-          return (
-            <MenuBarExtra.Submenu key={id} title={`${getSoundEmoji(id)} ${label} · ${percent(entry.volume)}`}>
-              <MenuBarExtra.Item
-                title="Increase Volume (+5%)"
-                icon={Icon.SpeakerUp}
-                onAction={() => act(() => setVolume(id, stepVolume(entry.volume, 1)))}
-              />
-              <MenuBarExtra.Item
-                title="Decrease Volume (-5%)"
-                icon={Icon.SpeakerDown}
-                onAction={() => act(() => setVolume(id, stepVolume(entry.volume, -1)))}
-              />
-              <MenuBarExtra.Section title="Volume">
-                {VOLUMES.map((v) => (
-                  <MenuBarExtra.Item
-                    key={v}
-                    title={percent(v)}
-                    icon={v === entry.volume ? Icon.Checkmark : undefined}
-                    onAction={() => act(() => setVolume(id, v))}
-                  />
-                ))}
-              </MenuBarExtra.Section>
-              <MenuBarExtra.Section>
-                <MenuBarExtra.Item title="Stop Sound" icon={Icon.Stop} onAction={() => act(() => stop(id))} />
-              </MenuBarExtra.Section>
-            </MenuBarExtra.Submenu>
-          );
-        })}
-        <MenuBarExtra.Submenu title={`Master Volume · ${percent(mix.master)}`} icon={Icon.SpeakerOn}>
-          <MenuBarExtra.Item
-            title="Volume Up (+10%)"
-            icon={Icon.SpeakerUp}
-            onAction={() => act(() => adjustMaster(0.1))}
-          />
-          <MenuBarExtra.Item
-            title="Volume Down (-10%)"
-            icon={Icon.SpeakerDown}
-            onAction={() => act(() => adjustMaster(-0.1))}
-          />
-          <MenuBarExtra.Section>
-            {VOLUMES.map((v) => (
-              <MenuBarExtra.Item
-                key={v}
-                title={percent(v)}
-                icon={v === mix.master ? Icon.Checkmark : undefined}
-                onAction={() => act(() => setMaster(v))}
-              />
-            ))}
-          </MenuBarExtra.Section>
+      <MenuBarExtra.Item
+        title={`${getSoundEmoji(playingSound.id)} Playing: ${playingSound.label}`}
+        subtitle={percent(state.volume)}
+      />
+
+      <MenuBarExtra.Section title="Volume">
+        <MenuBarExtra.Item
+          title="Volume Up (+10%)"
+          icon={Icon.SpeakerUp}
+          onAction={() => act(() => adjustVolume(0.1))}
+        />
+        <MenuBarExtra.Item
+          title="Volume Down (-10%)"
+          icon={Icon.SpeakerDown}
+          onAction={() => act(() => adjustVolume(-0.1))}
+        />
+        <MenuBarExtra.Submenu title={`Set Volume · ${percent(state.volume)}`} icon={Icon.SpeakerOn}>
+          {VOLUMES.map((v) => (
+            <MenuBarExtra.Item
+              key={v}
+              title={percent(v)}
+              icon={v === state.volume ? Icon.Checkmark : undefined}
+              onAction={() => act(() => setVolume(v))}
+            />
+          ))}
         </MenuBarExtra.Submenu>
       </MenuBarExtra.Section>
 
-      <MenuBarExtra.Section title="Quick Toggle">
-        {quickToggleIds.map((id) => {
+      <MenuBarExtra.Section title="Switch Sound">
+        {quickSwitchIds.map((id) => {
           const sound = findSound(id);
           if (!sound) return null;
-          const active = !!mix.sounds[id]?.pid;
+          const active = state.playingId === id;
           return (
             <MenuBarExtra.Item
               key={id}
@@ -134,7 +93,7 @@ export default function Command() {
           title="Stop Sounds"
           icon={Icon.Stop}
           shortcut={Keyboard.Shortcut.Common.RemoveAll}
-          onAction={() => act(stopAll)}
+          onAction={() => act(stopSound)}
         />
       </MenuBarExtra.Section>
     </MenuBarExtra>
