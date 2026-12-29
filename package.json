@@ -1,8 +1,8 @@
 {
   "$schema": "https://www.raycast.com/schemas/extension.json",
   "name": "ambiance",
-  "title": "Ambiance",
-  "description": "High-quality ambient background sounds",
+  "title": "Rain Sounds",
+  "description": "Equalized rain, fire, and ambient background sounds with a mixer and menu bar controls",
   "icon": "menu-icon.png",
   "author": "Hyder",
   "platforms": [
@@ -13,44 +13,96 @@
     {
       "name": "showMenuBarIcon",
       "title": "Menu Bar Icon",
-      "description": "Show a status icon in the menu bar when sounds are playing",
+      "description": "Show a status icon in the menu bar while sounds are playing",
       "type": "checkbox",
       "required": false,
       "default": true,
       "label": "Enable Menu Bar Status"
+    },
+    {
+      "name": "showMenuBarCount",
+      "title": "Show Sound Count in Menu Bar",
+      "description": "Display the number of active sounds next to the menu bar icon",
+      "type": "checkbox",
+      "required": false,
+      "default": true,
+      "label": "Show active sound count"
+    },
+    {
+      "name": "enableAccentLayers",
+      "title": "Layered Effects (Thunder & Crackles)",
+      "description": "Play random thunder/heavy rain swells with Rain and crackles/pops with Fire. Disable for steady loops only.",
+      "type": "checkbox",
+      "required": false,
+      "default": true,
+      "label": "Enable random thunder and fire effects"
+    },
+    {
+      "name": "defaultVolume",
+      "title": "Default Volume",
+      "description": "Initial volume for newly started sounds",
+      "type": "dropdown",
+      "required": false,
+      "default": "75",
+      "data": [
+        { "title": "10%", "value": "10" },
+        { "title": "25%", "value": "25" },
+        { "title": "50%", "value": "50" },
+        { "title": "75%", "value": "75" },
+        { "title": "100%", "value": "100" }
+      ]
     }
   ],
   "commands": [
     {
+      "name": "select-sound",
+      "title": "Select Sound",
+      "description": "Browse, pin favorites, play, mix, and adjust volumes for rain, fire, and 85+ ambient sounds",
+      "mode": "view"
+    },
+    {
       "name": "play-rain",
-      "title": "Rain sounds",
-      "description": "Start or stop the loop of relaxing rain audio",
+      "title": "Rain Sounds",
+      "description": "Toggle the built-in rain soundscape",
       "mode": "no-view"
     },
     {
       "name": "play-fire",
-      "title": "Fire sounds",
-      "description": "Toggle the sound of a crackling fireplace",
-      "mode": "no-view"
-    },
-    {
-      "name": "stop-sounds",
-      "title": "Stop ambiance",
-      "description": "Immediately terminate all active background loops",
+      "title": "Fire Sounds",
+      "description": "Toggle the built-in crackling fireplace soundscape",
       "mode": "no-view"
     },
     {
       "name": "set-volume",
-      "title": "Set volume",
-      "description": "Adjust the ambiance volume (0-100)",
+      "title": "Set Volume",
+      "description": "Adjust master volume or individual playing sound volumes",
       "mode": "view"
     },
     {
+      "name": "volume-up",
+      "title": "Volume Up",
+      "description": "Increase master volume by 10%",
+      "mode": "no-view"
+    },
+    {
+      "name": "volume-down",
+      "title": "Volume Down",
+      "description": "Decrease master volume by 10%",
+      "mode": "no-view"
+    },
+    {
+      "name": "stop-sounds",
+      "title": "Stop Sounds",
+      "description": "Immediately stop all active background sounds",
+      "mode": "no-view"
+    },
+    {
       "name": "menu-bar",
-      "title": "Ambiance Status",
-      "description": "Background menu bar provider",
+      "title": "Rain Sounds Status",
+      "description": "Menu bar controls while sounds are playing",
       "mode": "menu-bar",
-      "icon": "menu-icon.png"
+      "icon": "menubar-icon.png",
+      "interval": "30s"
     }
   ],
   "dependencies": {

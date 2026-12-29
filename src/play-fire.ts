@@ -1,12 +1,13 @@
+import { showHUD } from "@raycast/api";
+import { showFailureToast } from "@raycast/utils";
 import { toggleSound } from "./audio-logic";
-import { showToast , Toast , closeMainWindow } from "@raycast/api";
+import { FIRE_SOUND_ID } from "./sounds";
 
 export default async function Command() {
-  toggleSound("fire_base.wav" , "Fire");
-  
-  await closeMainWindow();
-  await showToast({ 
-    style: Toast.Style.Success , 
-    title: "Fire Toggled" 
-  });
+  try {
+    const result = await toggleSound(FIRE_SOUND_ID);
+    await showHUD(result === "started" ? "Playing Fire" : "Stopped Fire");
+  } catch (e) {
+    await showFailureToast(e, { title: "Fire Sounds" });
+  }
 }

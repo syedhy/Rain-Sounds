@@ -1,8 +1,12 @@
-import { stopSound } from "./audio-logic";
-import { showToast , Toast , closeMainWindow} from "@raycast/api";
+import { showHUD } from "@raycast/api";
+import { showFailureToast } from "@raycast/utils";
+import { stopAll } from "./audio-logic";
 
 export default async function Command() {
-  stopSound();
-  await closeMainWindow();
-  await showToast({ style: Toast.Style.Success , title: "Stopped All Sounds" });
+  try {
+    const count = stopAll();
+    await showHUD(count ? `Stopped ${count} sound${count === 1 ? "" : "s"}` : "Nothing was playing");
+  } catch (e) {
+    await showFailureToast(e, { title: "Rain Sounds" });
+  }
 }
