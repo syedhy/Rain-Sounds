@@ -22,9 +22,10 @@ const decreaseVolumeShortcut: Keyboard.Shortcut = {
   Windows: { modifiers: ["ctrl"], key: "-" },
 };
 
+// `=` is the unshifted `+ / =` key next to `-` on macOS keyboards, so ⌘ + that key works without holding Shift.
 const increaseVolumeShortcut: Keyboard.Shortcut = {
-  macOS: { modifiers: ["cmd"], key: "+" },
-  Windows: { modifiers: ["ctrl"], key: "+" },
+  macOS: { modifiers: ["cmd"], key: "=" },
+  Windows: { modifiers: ["ctrl"], key: "=" },
 };
 
 const setVolumeShortcut: Keyboard.Shortcut = {
